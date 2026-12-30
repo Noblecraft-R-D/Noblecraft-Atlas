@@ -4,9 +4,11 @@
 
 Noblecraft Atlas 是我们为 Noblecraft 编写的 Dynmap 网页前端，由 Noblecraft R&D 维护。各个世界的名称、地图视角和地点分类均沿用 Dynmap 的设置，原有的地点无需重新标记，地图也无需重新渲染。
 
+**[打开 Noblecraft 服务器的卫星图 ↗](http://sallos.cn:8123/)**
+
 ![鸢尾港的地点介绍，右侧为港口及附近的集市、码头和灯塔](docs/images/places-zh.jpg)
 
-*图中的群岛和玩家均为虚构。安装后显示的是你服务器上的地图、地点和在线玩家。*
+*截图中的群岛及玩家名均为虚构，玩家头像取自 [MCHeads](https://mc-heads.net/)。安装后显示的是你服务器上的地图、地点和在线玩家。*
 
 ## 地点
 

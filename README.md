@@ -4,9 +4,11 @@
 
 Noblecraft Atlas is the Dynmap front end we built for our Minecraft server. It uses your existing worlds, map views, tiles and marker sets. You can try it without rendering the map again.
 
+**[Open the live Noblecraft map ↗](http://sallos.cn:8123/)**
+
 ![Port Iris with its place card open and markers for the market, jetty and lighthouse](docs/images/places-en.jpg)
 
-*The islands and players in these screenshots are fictional. We added English labels for the preview. The current release uses Simplified Chinese and displays your own server’s map and players.*
+*The screenshots use a fictional world and player names, with avatars from [MCHeads](https://mc-heads.net/). The live map and current release use Simplified Chinese. The English labels are for this preview only.*
 
 ## Places
 
