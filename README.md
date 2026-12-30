@@ -22,7 +22,7 @@ Zoom out to see the nearby places together or switch back to the close-up view.
 
 Open **Players** below the search box to see who’s online and which world each player is in. Click a name to follow that player as they move. Hover over their avatar on the map or click it to see their X, Y and Z coordinates. Drag the map or click **Stop** to stop following.
 
-![Seven players are online. Atlas is following MiraTide at the jetty, with coordinates shown above the player’s avatar.](docs/images/players-en.jpg)
+![Seven players are online. Atlas is following MiraTide at the jetty, with coordinates shown above the player’s avatar.](docs/images/players-85c91dde-en.jpg)
 
 MiraTide is less than 40 blocks from the jetty, so the list shows just the world and place name. Farther away, Atlas adds a direction and distance. Fern_07, for example, is 195 blocks south of Highkeep. When there’s no named place within 1,500 blocks, Atlas shows X and Z coordinates, as it does for NovaKite.
 
