@@ -1,0 +1,149 @@
+/* 航线 · 卫星图航线 */
+/* 票面、分类和起飞标记用同一组蓝色。航线本身沿用目的地的分类色。 */
+:root{--air-card:#98aaff;--air-signal:#788aff;--air-fold:#4054bc;--air-light:#d7dfff}
+.aw-entry:not(.row){display:flex;align-items:center;width:100%;text-align:left;gap:12px;padding:10px 13px;margin:9px 0;background:var(--fill);border-radius:13px}
+.aw-entry:not(.row):hover{background:var(--fill2)}
+.aw-entry:not(.row) i,.links .aw-entry.row i.glyph{display:grid;flex:none;place-items:center;width:46px;height:40px;border-radius:10px;background:var(--air-card);color:#191820}
+.aw-entry i svg{width:28px;height:28px;display:block}
+.aw-entry i svg.air-original{width:38px;height:auto}
+.links .row+.row.aw-entry:before{left:66px;right:8px}
+.aw-entry:not(.row) span{flex:1}
+.aw-entry:not(.row) small{display:block;margin-top:1px}
+#airways{--sun:var(--air-card);--board:min(340px,30vw);--g:clamp(12px,1.65vw,28px);
+ color:var(--ink);background:#102239;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;isolation:isolate;font:inherit;animation:awIn .24s ease-out}
+#airways *{box-sizing:border-box}
+#airways button{font-family:inherit}
+#airways button:focus-visible,#airways label:focus-within{outline:3px solid #5085ef;outline-offset:-2px}
+.aw-chart{position:absolute;inset:0;color:#edf7ff;overflow:hidden;isolation:isolate}
+.aw-vector,.aw-names{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.aw-vector{stroke-linecap:round}
+.aw-names button{position:absolute;background:#102439df;border:1px solid #aadfff2e;font-size:14px;font-weight:650;pointer-events:auto;line-height:1;
+ color:#f5fbff;border-radius:7px;white-space:nowrap;transition:background .16s,color .16s;box-shadow:0 2px 5px #08132533;display:flex;align-items:center;justify-content:center}
+.aw-close,.aw-controls,.aw-focus{position:absolute;display:flex;align-items:center}
+.aw-close,.aw-controls{background:#f8feff12;border:1px solid #f8feff2b;border-radius:13px;backdrop-filter:blur(12px);right:var(--g);font-weight:650}
+.aw-close{top:var(--g);font-size:14px;gap:7px;height:40px;padding:0 14px}
+.aw-controls{bottom:var(--g);flex-direction:column;padding:3px}
+.aw-controls button{width:38px;height:38px;display:grid;place-items:center;border-radius:9px}
+.aw-controls button:hover,.aw-close:hover{background:#ffffff23}
+.aw-focus{bottom:var(--g);left:calc(50% + var(--board) / 2);transform:translateX(-50%);gap:8px;border:1px solid #d5f2ff4d;background:#0c1f34ed;box-shadow:0 8px 24px #08152845;backdrop-filter:blur(16px);border-radius:18px;padding:10px 10px 10px 18px;white-space:nowrap;animation:awIn .18s}
+.aw-focus>div{margin-right:14px}
+.aw-focus small{display:block;color:#adcadf;font-size:12px;margin-top:1px}
+.aw-focus button{font-size:14px;padding:11px 14px;border-radius:11px;background:#ffffff18;font-weight:700}
+.aw-focus [data-do=view]{background:var(--sun);color:#152235}
+.aw-focus [data-do=cancel]{background:none;padding:8px}
+.aw-focus button:hover{filter:brightness(.91)}
+.aw-board{position:absolute;top:var(--g);left:var(--g);width:var(--board);bottom:var(--g);display:flex;flex-direction:column;background:var(--opaque);border-radius:21px;overflow:hidden;box-shadow:0 10px 44px #0211244d;isolation:isolate}
+.aw-board header{position:relative;color:#191820;overflow:hidden;background:var(--air-card);padding:18px 21px 16px;flex:none;isolation:isolate}
+.aw-board header:after{content:"";position:absolute;inset:0;background:linear-gradient(144deg,transparent 54%,#fff3 54% 65%,transparent 65% 68%,#fff3 68% 70%,transparent 70%);z-index:-2}
+.aw-title{transform:skewX(-8deg);font-weight:950;font-size:31px;letter-spacing:-1.5px;line-height:1.28}
+.aw-paper{position:absolute;width:59%;top:50%;transform:translateY(-50%);right:-1%;z-index:-1}
+.aw-board label{display:inline-flex;flex-direction:column;align-items:flex-start;position:relative;margin:15px 0 9px;cursor:pointer;font-size:12px;font-weight:600}
+.aw-board label strong{display:flex;align-items:center;gap:6px;font-size:20px;line-height:1.4}
+.aw-board label select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.aw-locate{display:flex;gap:5px;align-items:center;font-size:12px;font-weight:650;background:#ffffff80;padding:6px 10px;border-radius:9px}
+.aw-locate:hover{background:white}
+.aw-fare{position:relative;padding:13px 20px;display:flex;align-items:center;gap:7px;font-size:14px;border-bottom:1px dashed var(--line)}
+.aw-fare span{margin-left:auto;font-size:13px}
+.aw-fare:before,.aw-fare:after{position:absolute;content:"";bottom:-7px;left:-7px;background:#112139;width:14px;height:14px;border-radius:50%}
+.aw-fare:after{left:auto;right:-7px}
+.aw-tabs{display:flex;overflow-x:auto;margin:14px 14px 9px;gap:2px;background:var(--fill);padding:3px;border-radius:12px}
+.aw-tabs button{white-space:nowrap;flex:1 0 auto;font-size:14px;font-weight:650;border-radius:10px;padding:7px 8px}
+.aw-tabs b{margin-left:4px;font:700 12px Manrope,sans-serif;opacity:.8}
+.aw-tabs [aria-pressed=true]{background:var(--main);color:var(--on-main);box-shadow:0 1px 4px #09182b17}
+.aw-items{flex:1;min-height:0;overflow-y:auto;padding:0 11px;scrollbar-width:thin;scrollbar-color:var(--fill2) transparent;overscroll-behavior:contain}
+.aw-items button{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 9px;width:100%;border-radius:12px}
+.aw-items button b{font-weight:650;font-size:15px;flex:1}
+.aw-items button i{display:grid;place-items:center;background:var(--node);width:33px;height:32px;border-radius:10px;flex:none}
+.aw-items button i svg{width:22px;height:22px}
+.aw-items button span{font:650 14px Manrope,sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+.aw-items button .i{color:var(--dim)}
+.aw-items button:hover,.aw-items .aw-on{background:var(--fill)}
+.aw-items button[aria-pressed=true]{background:var(--air-light);color:#191c2c}
+.aw-items [aria-pressed=true] :is(span,.i){color:#38416a}
+.aw-board footer{padding:11px 20px;color:var(--dim);border-top:1px solid var(--line);font-size:12px}
+@keyframes awFloat{50%{transform:translate(3px,-3px)}}
+.aw-float{animation:awFloat 4s ease-in-out infinite}
+@media(prefers-reduced-motion:no-preference){
+ .air-float{animation:airFloat 4.8s ease-in-out infinite}
+ .air-drift{animation:airDrift 7s ease-in-out infinite alternate}
+ .air-wind{animation:airDrift 5s ease-in-out infinite alternate-reverse}
+ .air-sway{transform-origin:104px 25px;animation:airSway 5.4s ease-in-out infinite}
+ .air-twinkle{animation:airTwinkle 3.7s ease-in-out infinite}
+ :is(.aw-paper,.ncPlace[data-k=flight])>g:nth-child(even) .air-twinkle{animation-delay:-1.55s}
+ @keyframes airFloat{50%{transform:translate(3px,-3px)}}
+ @keyframes airDrift{from{transform:translateX(-6px)}to{transform:translateX(5px)}}
+ @keyframes airSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+ @keyframes airTwinkle{0%,55%,100%{transform:scale(.86)}72%{transform:scale(1.25)}86%{transform:scale(.63)}}
+}
+@keyframes awIn{from{opacity:0}to{opacity:1}}
+@media(min-width:761px) and (min-height:501px){
+ .aw-board .long-name .aw-paper{width:42%;mask-image:linear-gradient(90deg,transparent,#000 28%)}
+ .aw-board .long-name label strong{font-size:clamp(14px,1.4vw,18px)}
+}
+@media(min-width:761px) and (max-width:1020px) and (min-height:501px){
+ .aw-board header{padding-inline:14px}
+ .aw-board .aw-paper{width:50%}
+ .aw-board .long-name .aw-paper{width:36%;top:32%}
+}
+@media(max-height:780px) and (min-width:761px){
+ .aw-board header{padding:14px 18px}.aw-title{font-size:27px}.aw-board label{margin:5px 0}.aw-paper{width:52%}.aw-items button{padding-block:5px}
+}
+@media(max-width:1010px){
+ .aw-focus{gap:5px;padding:8px 6px 8px 12px;font-size:13px}
+ .aw-focus button{font-size:12px;padding:9px}
+ .aw-focus>div{margin-right:0}
+}
+@media(max-width:760px) and (min-height:501px){
+ #airways{--board:0px;--g:12px}
+ .aw-chart{bottom:44%;overflow:hidden}
+ .aw-board{top:56%;bottom:0;left:0;width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .aw-board header{padding:11px 16px;display:flex;align-items:center;gap:15px}
+ .aw-board header label{margin:0;line-height:1.12}
+ .aw-title{font-size:21px}
+ .aw-paper{width:104px;right:1%}
+ .aw-board .long-name .aw-paper{opacity:.36}
+ .aw-board label strong{font-size:16px}
+ .aw-locate{font-size:12px;position:relative;padding:6px;z-index:1}
+ .aw-locate span{display:none}
+ .aw-fare{padding:7px 16px;font-size:13px}
+ .aw-tabs{margin:8px 11px 4px}
+ .aw-board footer{display:none}
+ .aw-close{height:32px;border-radius:10px;padding:0 7px}
+ .aw-controls{flex-direction:row;padding:1px;border-radius:10px}
+ .aw-controls button{width:30px;height:30px}
+ .aw-close span{display:none}
+ .aw-focus{width:calc(100% - 16px);bottom:7px;border-radius:14px}
+ .aw-focus>div{flex:1;min-width:0}
+ .aw-focus>div b{display:block;overflow:hidden;text-overflow:ellipsis}
+ .aw-focus small{font-size:11px}
+ .aw-focus button{white-space:nowrap}
+ .aw-chart:has(.aw-focus:not([hidden])) .aw-controls{display:none}
+ .aw-focus [data-do=cancel]{padding:5px}
+ .aw-items button span:after{content:" 格";font-size:11px}
+ .aw-items button{padding-block:5px}
+}
+@media(max-width:360px){
+ .aw-board header{gap:9px;padding-inline:12px}
+ .aw-board .long-name .aw-paper{display:none}
+ .aw-focus button{padding:7px 5px}
+ .aw-focus{padding-left:8px;gap:3px}
+}
+@media(max-height:500px){
+ #airways{--g:7px;--board:clamp(185px,29vw,260px)}
+ .aw-board header{padding:8px 11px}
+ .aw-title{font-size:18px}.aw-paper{width:42%}
+ .aw-board label{margin:3px 0}
+ .aw-board label strong{font-size:14px}
+ .aw-board .long-name .aw-paper{opacity:.35}
+ .aw-locate{position:absolute;top:8px;right:9px;padding:4px}
+ .aw-locate span,.aw-board footer,.aw-controls,.aw-close span{display:none}
+ .aw-fare{padding:4px 9px;font-size:12px;gap:4px}
+ .aw-fare span{font-size:11px}
+ .aw-tabs{margin:6px 4px}.aw-tabs button{font-size:12px;padding:4px 0}
+ .aw-close{height:29px;padding:0 5px}
+ .aw-items{padding:0 4px}.aw-items button{gap:5px;padding:5px}.aw-items button b,.aw-items button span{font-size:12px}
+ .aw-focus{max-width:calc(100% - var(--board) - 26px);border-radius:12px;padding:5px 8px}
+ .aw-focus>div{min-width:0}.aw-focus b{display:block;overflow:hidden;text-overflow:ellipsis}
+ .aw-focus button{padding:7px 5px}
+}
+@media(prefers-reduced-motion:reduce){#airways *,#airways{animation:none!important}}

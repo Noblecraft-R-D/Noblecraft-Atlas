@@ -1,0 +1,86 @@
+@import url("station-signs.css");
+/* 卫星图上的航线图层。 */
+.sailing :is(#panel,#sky,#chat,#tour-launch,#tools,#edge,#near-float,#angle,#bar,#status,#pop,#ctx,#worlds,#zoom),
+.sailing #map :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-players-pane,.leaflet-tooltip-pane,.leaflet-shadow-pane){visibility:hidden!important;pointer-events:none!important}
+#airways.aw-live{background:transparent;z-index:1040;pointer-events:none;animation:none}
+.aw-live .aw-chart{background:none;pointer-events:none}
+.aw-live :is(.aw-board,.aw-controls,.aw-focus,.aw-close){pointer-events:auto}
+.aw-live :is(.aw-close,.aw-controls,.aw-focus){background:#102031ed;box-shadow:0 3px 14px #06132238;color:#fff;border-color:#ffffff4d;backdrop-filter:blur(13px)}
+.aw-live :is(.aw-close):hover{background:#254760}
+.aw-live .aw-ctrl-angle{display:flex;gap:3px;position:absolute;bottom:var(--g);left:calc(var(--board) + var(--g) * 2);padding:4px;background:#14273bed;border:1px solid #ffffff47;border-radius:14px;pointer-events:auto;box-shadow:0 3px 12px #10243d31}
+.aw-ctrl-angle button{border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650}
+.aw-ctrl-angle [aria-pressed=true]{background:#f4f8fb;color:#142638}
+.flight-field{position:absolute;inset:0;overflow:hidden;z-index:680;isolation:isolate;pointer-events:none;background:radial-gradient(ellipse at 60% 48%,#0c1c3024,#0815265e);font:inherit}
+.flight-field .aw-vector{display:block;pointer-events:none}
+.fl-line,.fl-stop,.flight-field .fl-name{transition:opacity .2s}
+.fl-line{fill:none;stroke-linecap:round}
+.fl-ink{stroke:var(--cat);stroke-opacity:.86;stroke-width:1.5}
+.fl-line.fl-on .fl-ink{stroke-opacity:1;stroke-width:2}
+/* 一次向前掠过，留出半条航程的间隔。尾光和亮部同速，均不参与命中。 */
+.fl-light{pointer-events:none;stroke:#fff;stroke-width:2.8;stroke-dasharray:4 146;animation:flGlide var(--period) linear var(--phase) infinite}
+.fl-tail{stroke-width:2.3;stroke-opacity:.45;stroke-dasharray:9 141;animation-name:flGlideTail}
+@keyframes flGlide{
+ from{stroke-dashoffset:6px}
+ to{stroke-dashoffset:-144px}
+}
+@keyframes flGlideTail{
+ from{stroke-dashoffset:11px}
+ to{stroke-dashoffset:-139px}
+}
+.fl-picked .fl-line:not(.fl-on) .fl-light{visibility:hidden}
+.fl-craft{stroke-linecap:butt}
+.fl-craft .mg-stream path{fill:#fff}
+.fl-craft .mg-stream path:first-child{fill-opacity:.42}
+.fl-craft .mg-stream path:nth-child(3){fill-opacity:.72}
+.fl-shine{pointer-events:none}
+.fl-hit{fill:none;stroke:transparent;stroke-width:13;pointer-events:stroke;cursor:pointer}
+.fl-stop{fill:none}
+.fl-cube{filter:drop-shadow(0 1px 1px #07162255)}
+.fl-stop:is(.fl-origin,.fl-on) .fl-cube{transform:scale(1.12)}
+.fl-hitpoint{pointer-events:fill;cursor:pointer;stroke:none}
+.fl-leaders{stroke:#fff;stroke-width:1.4}
+.fl-plane{filter:drop-shadow(0 2px 1.5px #071524bb)}
+.flight-field .fl-name:where([data-sign='0']){position:absolute;top:0;left:0;min-height:27px;height:auto;border-radius:9px;gap:6px;padding:3px 9px 3px 4px;line-height:1.25;color:white;background:#0a1c2ef2;border:1px solid #ffffff5f;box-shadow:0 2px 7px #03132166;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
+.flight-field .fl-name[hidden]{display:none}
+.fl-name:where([data-sign='0']) i{border-radius:5px;width:20px;height:20px;display:grid;place-items:center;background:var(--cat)}
+.fl-name:where([data-sign='0']) i svg{width:16px;height:16px}
+.flight-field .fl-name:is(.fl-on,:hover,:focus-visible){z-index:2;opacity:1}
+.flight-field .fl-name:where([data-sign='0']):not(.fl-origin):is(.fl-on,:hover,:focus-visible){border-color:var(--cat);background:#0a1c2e}
+.flight-field .fl-name:where([data-sign='0']).fl-origin{padding:0;min-height:0;background:transparent;box-shadow:none;border:0;z-index:3}
+.fl-name:where([data-sign='0']).fl-origin>span{display:none}
+.fl-name:where([data-sign='0']).fl-origin>svg{width:auto;height:41px;filter:drop-shadow(0 2px 1.7px #090915b0)}
+.flight-field .fl-name:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fl-picked .fl-line:not(.fl-on){opacity:.19}
+.fl-picked :is(.fl-name,.fl-stop):not(.fl-origin,.fl-on,:hover,:focus-visible){opacity:.41}
+.fl-picked .fl-leaders{opacity:.38}
+@media(max-width:1180px){
+ .aw-live .aw-chart:has(.aw-focus:not([hidden])) .aw-ctrl-angle{display:none}
+}
+@media(max-width:760px) and (min-height:501px){
+ .sailing #map{bottom:44%}
+ .aw-live .aw-ctrl-angle{left:10px;bottom:12px;border-radius:10px;padding:2px}
+ .aw-ctrl-angle button{border-radius:8px;font-size:12px;padding:5px 8px}
+ .aw-live .aw-chart:has(.aw-focus:not([hidden])) .aw-controls{display:flex;bottom:75px}
+}
+@media(max-width:1010px),(max-height:520px){
+ .flight-field .fl-name:where([data-sign='0']){font-size:11px;min-height:21px;border-radius:6px;padding:2px 5px 2px 2px;gap:3px}
+ .fl-name:where([data-sign='0']) i{width:14px;height:14px;border-radius:3px}
+ .fl-name:where([data-sign='0']) i svg{width:12px;height:12px}
+ .fl-stop .fl-cube{transform:scale(.79)}
+ .fl-stop:is(.fl-origin,.fl-on) .fl-cube{transform:scale(.94)}
+ .fl-name:where([data-sign='0']).fl-origin>svg{height:31px}
+ .fl-ink{stroke-width:1.25}
+ .fl-light{stroke-width:2.3}
+ .fl-tail{stroke-width:1.9}
+}
+@media(max-height:500px){
+ .aw-live .aw-controls{display:flex;bottom:54px;flex-direction:row;padding:2px}
+ .aw-controls button{width:26px;height:26px}
+ .aw-live .aw-chart:has(.aw-focus:not([hidden])) .aw-ctrl-angle{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ /* 转屏时立即给出票单上方的实际地图高度，避免读到上一个布局的尺寸。 */
+ #map{transition-property:none}
+ .fl-light{display:none}
+ .flight-field *{animation:none!important;transition:none!important}
+}

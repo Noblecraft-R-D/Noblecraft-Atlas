@@ -1,0 +1,18 @@
+/* 电脑端位于附近标题右侧，手机端随底部面板切换位置。 */
+.near-head{display:flex;align-items:center;justify-content:space-between;margin:13px 6px 3px}
+.near-head h2{margin:0;font-size:14px}
+.near-switch{display:flex;background:var(--fill);padding:3px;border-radius:12px;gap:2px}
+.near-switch button{min-width:54px;height:30px;border-radius:9px;color:var(--dim);font-weight:650;font-size:13px;transition:background .16s,color .16s}
+.near-switch button:hover{background:var(--fill2)}
+.near-switch button[aria-pressed=true]{color:var(--on-main);background:var(--main);box-shadow:var(--ui-edge,none)}
+#near-float{display:none}
+@media(max-width:760px){
+ .near-switch button{height:34px;min-width:58px}
+ body:not([data-sheet=full]) .near-head .near-switch{display:none}
+ body:not([data-sheet=full]):not(.bare,.talking,.barred,.finding) #near-float{
+   display:flex;position:fixed;z-index:940;left:calc(50% - 30px);bottom:calc(var(--sheet) + 12px);
+   transform:translateX(-50%);padding:5px;border-radius:15px;background:var(--solid);transition:bottom .46s var(--out)
+ }
+ #near-float button{border-radius:11px}
+ @media(max-width:350px){#near-float button{min-width:46px}}
+}

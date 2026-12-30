@@ -1,0 +1,76 @@
+/* 默认顶栏延续面板底色。A–E 保留给旧试色页对照。 */
+:root[data-scheme]{
+ --ui-brand:#f8cbd1;
+ --ui-word:#38211a;
+ --ui-selected:#49312f;
+ --ui-text:#38211a;
+ --ui-edge:none;
+ --ui-accent:#a43451
+}
+:root[data-scheme=D]{--ui-accent:#664439}
+@media(prefers-color-scheme:dark){
+ :root[data-scheme]:not([data-theme]){--ui-accent:#ffafbf;--ui-cocoa-edge:inset 0 0 0 1px #ffdfbf73}
+}
+:root[data-scheme][data-theme=dark]{--ui-accent:#ffafbf;--ui-cocoa-edge:inset 0 0 0 1px #ffdfbf73}
+:root[data-scheme=D][data-theme=dark]{--ui-accent:#efcbb6}
+:root[data-scheme]:not([data-scheme=A]){
+ --rose:var(--ui-rose,var(--ui-brand));
+ --thumb:var(--ui-selected);
+ --acc:var(--ui-accent)
+}
+/* E 的花瓣粉只用于顶栏，保留原试色页的辅助玫瑰色。 */
+:root[data-scheme=E]{--ui-rose:#eba6b5}
+:root[data-scheme=E] #hat:before{background:var(--ui-brand)}
+:root[data-scheme=E] #hat .word{color:var(--ui-word)}
+:root[data-scheme=plain] #hat:before{content:none}
+:root[data-scheme=plain] #hat{color:var(--ink)}
+:root[data-scheme=plain] #hat b{color:var(--dim);font-weight:600}
+:root[data-scheme=plain]{--ui-rose:var(--dim)}
+:root[data-scheme=plain] body{--acc:var(--ink)}
+:root:is([data-scheme=D],[data-scheme=E],[data-scheme=plain]){
+ --ui-text:var(--on-cocoa,#fff5e8);
+ --main:var(--ui-selected);
+ --on-main:var(--ui-text);
+ --ui-edge:var(--ui-cocoa-edge,none)
+}
+:root[data-scheme=D] #hat .word{color:#fff5e8}
+:root[data-scheme]:not([data-scheme=A]) #tabs .thumb,
+:root[data-scheme]:not([data-scheme=A]) .switch[aria-pressed=true]>i,
+:root[data-scheme]:not([data-scheme=A]) .chips button[aria-pressed=true]{
+ background:var(--ui-selected);box-shadow:var(--ui-edge)
+}
+:root[data-scheme]:not([data-scheme=A]) .seg button:is([aria-pressed=true],[aria-selected=true]),
+:root[data-scheme]:not([data-scheme=A]) .chips button[aria-pressed=true],
+:root[data-scheme]:not([data-scheme=A]) #tools button:is([aria-pressed=true],:active){
+ color:var(--ui-text)
+}
+:root:is([data-scheme=D],[data-scheme=E],[data-scheme=plain]) .seg button[aria-selected=true] sup{background:#fff2}
+@media(prefers-color-scheme:dark){
+ :root:is([data-scheme=E],[data-scheme=plain]):not([data-theme]) :is(.seg .thumb,#tools button:before,.main){box-shadow:var(--ui-edge)}
+}
+:root:is([data-scheme=D],[data-scheme=E],[data-scheme=plain])[data-theme=dark] :is(.seg .thumb,#tools button:before,.main){box-shadow:var(--ui-edge)}
+:root:is([data-scheme=D],[data-scheme=E],[data-scheme=plain]) .folded #tabs button{color:var(--ink)}
+:root[data-scheme=D][data-theme=dark] :is(.run,#search:after){background:#efcbb6}
+
+/* 石墨仅用于深色界面。地图图例和分类插画沿用各自的颜色。 */
+:root[data-scheme="plain"][data-tone="graphite"]{
+ --opaque:#202124;--ink:#f7f7f8;--dim:#bbbcc2;
+ --glass:color-mix(in srgb,var(--opaque) 78%,transparent);
+ --solid:color-mix(in srgb,var(--opaque) 94%,transparent);
+ --line:#ffffff20;--fill:#ffffff10;--fill2:#ffffff20;
+ --ui-selected:#45474d;--ui-text:var(--ink);--ui-edge:inset 0 0 0 1px #ffffff35;
+ --rim-a:#ffffff80;--rim-b:#ffffff18;--glow:#ffffff26;
+ --glass-sat:1;--panel-sat:1;--nav-surface:#fdfcfaf5;
+}
+:root[data-scheme="plain"][data-tone="graphite"] [data-transit]{
+ --glass:color-mix(in srgb,var(--opaque) 86%,transparent);
+ --solid:color-mix(in srgb,var(--opaque) 96%,transparent);
+}
+:root[data-tone="graphite"] :is(#status,#toast,#tools span,.pin.sel b){
+ background:var(--solid);color:var(--ink)
+}
+:root[data-tone="graphite"] .pin b:before{background:var(--opaque)}
+:root[data-tone="graphite"] .pin:not(.sel) b{text-shadow:0 1px 2px #000,0 0 7px #000d}
+:root[data-tone="graphite"] .categories [aria-pressed=true] .cat-icon{--cut:var(--ui-selected)}
+:root[data-tone="graphite"] #grip:before{background:#fff4}
+:root[data-tone] #tour-launch svg{color:#e7e9ed}

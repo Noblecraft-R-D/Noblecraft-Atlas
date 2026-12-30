@@ -1,0 +1,263 @@
+/* 「一格」。浅色面板使用中性暖白，地点分类和线路单独配色。 */
+@font-face{font-family:"Manrope";src:url(typefaces/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--rose:#f59fa4;--brown:#38211a;--cream:#fff4e6;--honey:#ffc15c;
+ --paper:#fdfcfa;--ink:#352624;--dim:#726460;--glass:#fdfcfaca;--solid:#fdfcfaf3;--opaque:var(--paper);--line:#3526241c;--fill:#35262410;--fill2:#3526241f;--thumb:var(--rose);--main:#38211a;--on-main:var(--paper);--acc:#d2495c;
+ --glass-sat:.85;--panel-sat:.7;--on-cocoa:var(--paper);--nav-surface:#fdfcfaee;
+ --r:15px;--num:"Manrope","Segoe UI Variable Display","PingFang SC","Microsoft YaHei UI",sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#fff1e4;--dim:#cbb0a1;--glass:#33211bb0;--solid:#2e1d17ea;--opaque:#33211b;--line:#ffe9d61f;--fill:#ffe9d614;--fill2:#ffe9d626;--thumb:var(--rose);--main:var(--rose);--on-main:#38211a;--acc:#ff9aa5;--rim-a:#ffe6d480;--rim-b:#ffe6d418;--glow:#ffd9c229}}
+:root[data-theme=dark]{--ink:#fff1e4;--dim:#cbb0a1;--glass:#33211bb0;--solid:#2e1d17ea;--opaque:#33211b;--line:#ffe9d61f;--fill:#ffe9d614;--fill2:#ffe9d626;--thumb:var(--rose);--main:var(--rose);--on-main:#38211a;--acc:#ff9aa5;--rim-a:#ffe6d480;--rim-b:#ffe6d418;--glow:#ffd9c229}
+/* 深色玻璃保持原来的滤镜强度。 */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glass-sat:initial;--panel-sat:initial;--on-cocoa:initial;--nav-surface:initial}}
+:root[data-theme=dark]{--glass-sat:initial;--panel-sat:initial;--on-cocoa:initial;--nav-surface:initial}
+[data-transit]{--glass:#fdfcfadb;--solid:#fdfcfaf6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) [data-transit]{--glass:#442c24cc;--solid:#38241df2}}
+:root[data-theme=dark] [data-transit]{--glass:#442c24cc;--solid:#38241df2}
+body{color:var(--ink)}
+
+/* 圆角收一档 */
+.seg .thumb,.seg button{border-radius:11px}
+.seg button:is([aria-pressed=true],[aria-selected=true]){color:#38211a;font-weight:700;opacity:1}
+#tabs :is(button,.thumb),#fold,.row,#cur,.coords,.lines button{border-radius:10px}#tabs .thumb{background:var(--rose)}
+#clear,.nav button,.chips button,.none button,.acts button,#say :is(input,button),#bar button,#ctx button,.main,#fatal button,.empty .main{border-radius:11px}
+#tools,#zoom,#ctx{border-radius:15px}#tools :is(button,button:before),#zoom button{border-radius:11px}
+#tools button[aria-pressed=true]{color:#38211a}
+#status{border-radius:10px;background:#38211ad9;color:var(--cream)}#toast{border-radius:12px;background:#38211af0;color:var(--cream)}#tools span{border-radius:9px;background:#38211aeb}
+#bar .seg,#bar .seg button{border-radius:11px}
+.switch[aria-pressed=true]>i{background:var(--rose)}
+.categories button{padding-inline:10px;gap:5px;white-space:nowrap}
+.categories .cat-icon,.switch .cat-icon{
+ display:grid;place-items:center;flex:none;width:18px;height:18px;
+ color:color-mix(in oklab,var(--t) 85%,#33201a);--cut:#fff;
+ color:light-dark(color-mix(in oklab,var(--t) 85%,#33201a),var(--nc-card));
+ --cut:light-dark(#fff,#30242a)
+}
+.cat-icon .ncSymbol{width:100%;height:100%;overflow:visible}
+.switch .cat-icon{width:21px;height:21px}
+.categories [aria-pressed=true] .cat-icon{color:var(--nc-card);--cut:#49312f}
+@media(min-width:761px) and (max-width:1120px),(max-width:359px){
+ .categories button{padding-inline:7px;gap:4px;font-size:13px}
+}
+.line{border-radius:8px;box-shadow:none;color:#38211a;font-weight:800}
+h2{color:var(--ink);font-weight:700}
+
+.chips [aria-pressed=true],.chips [aria-pressed=true]:hover{background:var(--rose);color:#38211a;font-weight:700}
+/* 帽子：面板顶上一条粉色，右端沿斜线收住 */
+#hat{position:relative;isolation:isolate;display:flex;align-items:center;gap:7px;flex:none;height:44px;padding:0 18px 0 16px;color:#38211a}
+#hat:before{content:"";position:absolute;z-index:-1;inset:0;background:var(--rose);clip-path:polygon(0 0,calc(100% - 92px) 0,max(52%,100% - 180px) 100%,0 100%)}
+#hat .word{font:800 25px/1 "Manrope",sans-serif;letter-spacing:-.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#hat b{margin-left:auto;flex:none;color:var(--ink);font-weight:700;font-size:14px}
+:is(.detail,.finding) #hat{display:none}
+#search{padding-left:8px;gap:4px}
+#search:after{left:48px;background:var(--rose)}
+
+/* 每类地点的插画：四种平涂颜色，没有渐变和描边 */
+.art{display:block;overflow:visible;--a:#38211a;--b:#d8707b;--c:#fff4e6;--w1:var(--honey);--p:#9a6bd0}
+.art .a{fill:var(--a)}.art .b{fill:var(--b)}.art .c{fill:var(--c)}.art .w{fill:var(--w1)}.art .p{fill:var(--p)}.art .l{fill:none;stroke:var(--a);stroke-width:2.5}
+.art .n{fill:#86d92b}.art .e{fill:#35b8ee}.art .s{fill:#f8513e}.art .w4{fill:#ffd52e}
+.tile{display:grid;place-items:end center;width:46px;height:40px;border-radius:10px;overflow:hidden;background:color-mix(in oklab,var(--t) 62%,#fff4e6);text-decoration:none}.tile .art{width:44px;height:33px;--b:color-mix(in oklab,var(--t) 72%,#38211a)}
+[data-art="2"] .art :is(.a,.b,.c,.w,.p,.n,.e,.s,.w4){fill:var(--rose);stroke:#38211a;stroke-width:2;stroke-linejoin:round}[data-art="2"] .art .w{fill:#fff4e6}[data-art="2"] .art .l{stroke-width:2}
+[data-art="2"] .tile{background:var(--rose)}[data-art="2"] .tile .art *{stroke-width:3.6}
+.row .glyph{width:46px;height:40px;margin:0;display:grid;place-items:center;background:none;border-radius:0;overflow:visible}.glyph:has(.node){color:inherit}
+.row{gap:12px}
+
+/* 四方菱 */
+.quad{display:block;flex:none}.quad path{fill:#38211a}
+.far{display:flex;align-items:center;gap:10px;color:#38211a}
+.far b{font:400 32px/28px var(--num);height:28px;letter-spacing:.01em}.far small{color:inherit!important;font-weight:700;font-size:13px;white-space:nowrap}.far strong{font-size:20px;font-weight:800;line-height:1;margin-right:-2px}
+
+/* 详情：粉色站牌托着这一格 */
+#sign{position:absolute;z-index:4;inset:0 0 auto;padding:4px 10px;pointer-events:none}#sign>*{pointer-events:auto}
+.nav button{background:var(--nav-surface,#fff8f0e6);color:#38211a;box-shadow:0 1px 3px #38211a33}.nav button:hover{background:#fff}.nav button:last-child{margin-left:auto}
+.nav .mini{color:var(--ink)}.nav{pointer-events:none!important}.nav button{pointer-events:auto}
+.detail:not(.finding) #body{padding-top:0}
+.past #sign{background:var(--opaque);box-shadow:0 1px 0 var(--line)}
+#who{position:relative;isolation:isolate;display:block;margin:0 -10px 8px;padding:58px 20px 26px;color:#38211a}
+#who:before,#who:after{content:"";position:absolute;z-index:-1;inset:0}
+#who>.glyph:after{content:"";position:absolute;left:-6px;right:-14px;bottom:-3px;height:3px;background:#38211a}#who.route>.glyph:after{display:none}
+#who:before{background:var(--nc-card,var(--rose));clip-path:polygon(0 0,100% 0,100% calc(100% - 86px),calc(100% - 172px) 100%,0 100%)}
+#who:after{background:var(--w);clip-path:polygon(100% calc(100% - 78px),100% calc(100% - 71px),calc(100% - 142px) 100%,calc(100% - 156px) 100%)}
+#who.route:before{background:var(--w)}#who.route:after{background:var(--rose)}
+#who>.glyph{position:absolute;right:14px;top:3px;width:168px;height:126px;background:none;border-radius:0;overflow:visible;box-shadow:none}
+#who>div{position:relative;z-index:1;min-height:132px;width:172px;pointer-events:none;display:flex;flex-direction:column}
+#who.route>div{width:auto}
+#who>div:not(:has(.far)){justify-content:center}
+#who h1{text-wrap:balance;font-size:27px;font-weight:800;line-height:1.16;letter-spacing:0}#who .long h1{font-size:19px}#who.route h1{font-size:38px}
+#who p{color:var(--nc-sub,#38211ac7);font-weight:600;font-size:13px}
+#who .far{margin-top:auto;padding-top:14px}
+.coords b{font-weight:700}
+/* 线路：站点串在线上 */
+.stops{position:relative}.stops:before{content:"";position:absolute;left:29px;top:27px;bottom:27px;width:4px;border-radius:2px;background:var(--w)}
+.node path{fill:#fff8f0;stroke:var(--c);stroke-width:2}
+.row .node{margin:auto;overflow:visible}
+
+/* 地图标记：立着的小方块；平面视角下就是方块的顶面 */
+.pin i{left:-12px;top:-19px;width:24px;height:26px;border-radius:0;background:none!important;box-shadow:none!important;transform-origin:50% 73%}
+.cube{display:block;overflow:visible}.cube .o{fill:none;stroke:#2b1812;stroke-width:3;stroke-linejoin:round}.cube .l{fill:var(--c)}.cube .t{fill:color-mix(in oklab,var(--c) 66%,#fff)}.cube .r{fill:color-mix(in oklab,var(--c) 74%,#38211a)}
+.pin i:has(.node){top:-6px;height:12px;transform-origin:50%}.pin .node{overflow:visible}.pin .node path{fill:#fff8f0;stroke:#2b1812;stroke-width:1.6}
+.pin i:after{border-radius:0}.pin i:before{z-index:1;font:800 12px/1 inherit;color:#2b1812}
+.pin.many:not(.sel,.lift) i :is(.cube,.node){--c:#fff1dc}
+.pin:is(.many,.dot,.mini):not(.sel,.lift) i svg{opacity:1!important}
+.pin.many:not(.sel,.lift) i:before{top:3px}.pin.many:not(.sel,.lift) i:has(.node):before{top:0}.pin.many:not(.sel,.lift) i:has(.node){transform:scale(1.35)}
+.pin:is(.dot,.mini):not(.sel,.lift) i{transform:scale(.62)}.pin:is(.dot,.mini):not(.sel,.lift) i:has(.node){transform:scale(.75)}
+/* 入口覆盖相邻标记的透明热区时，仅让可见方块本身优先接收点击。 */
+.pin.many:not(.sel,.lift) .in[data-k=flight] i:after{inset:0}
+.pin:is(.dot,.mini):not(.sel,.lift) .in[data-k=flight] i:after{inset:-6px}
+.who .in{top:var(--hub-shift,0px)}
+.who.below-hub:before{content:"";position:absolute;top:13px;left:-1px;width:2px;height:max(0px,calc(var(--hub-shift) - 30px));background:#fff;box-shadow:0 0 0 1px #15152599;pointer-events:none}
+.who.below-hub .card{bottom:auto;top:47px;transform-origin:50% 0}
+.pin b{font-weight:700;border-radius:9px;text-shadow:0 0 2px #2b1812,0 1px 2px #2b1812,0 0 7px #2b1812cc,0 0 13px #2b181299}.pin b:before{border-radius:8px;background:#2b1812}.pin.pale b:before{opacity:.62}
+[data-flat="1"] .cube{overflow:hidden;height:24px;border-radius:5px;background:var(--c);box-shadow:0 0 0 1.5px #2b1812,inset 0 0 0 2px #ffffff59}[data-flat="1"] .cube path{display:none}[data-flat="1"] .pin i:not(:has(.node)){top:-12px;height:24px;transform-origin:50%}[data-flat="1"] .pin.many i:before{top:6px}
+/* 选中：方块抬起来，用细杆指着地面那一格，不挡建筑 */
+.pin.sel .in:before{content:"";position:absolute;left:-26px;top:-13px;width:52px;height:26px;background:var(--nc-card,var(--rose));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 14%,14% 50%,50% 86%,86% 50%,50% 14%);filter:drop-shadow(0 0 1px #2b1812)}
+.pin.sel .in:after{content:"";position:absolute;left:-1.5px;top:-42px;width:3px;height:42px;background:#fff8f0;box-shadow:0 0 0 1.2px #2b1812}
+.pin.sel i{z-index:1;top:-72px!important;height:26px!important;transform:scale(1.5)!important;transform-origin:50%!important}.pin.sel .cube{--c:var(--nc-card,var(--rose))!important}.pin.sel .node{height:16px}.pin.sel .node path{fill:var(--nc-card,var(--rose))}
+.pin.sel b{--off:-4px;z-index:0;top:-76px;height:34px;padding:0 14px 0 30px;border-radius:10px;background:#38211a;color:var(--cream);font-size:16px;font-weight:800;text-shadow:none;box-shadow:0 0 0 1.25px #fff4e6b3,0 6px 16px #0006}.pin.sel.left b{padding:0 30px 0 14px}
+.pin.goal i{transform:scale(.62)!important}.pin.goal .in:before{content:"";position:absolute;left:-24px;top:-12px;width:48px;height:24px;background:#fff;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 14%,14% 50%,50% 86%,86% 50%,50% 14%)}
+.ripple span{inset:-20px -40px;width:80px;height:40px;border:0;border-radius:0;box-shadow:none;background:var(--c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 8%,8% 50%,50% 92%,92% 50%,50% 8%)}
+.ripple.big span{inset:-32px -64px;width:128px;height:64px}
+
+@media(min-width:761px){#bar.tour{left:auto;right:28px;bottom:28px;transform:none}#bar.tour[hidden]{transform:translateY(16px)}}
+.row em,.coords b{font-variant-numeric:tabular-nums}
+
+@media(min-width:761px){.detail:not(.finding) #sign{top:52px}}
+@media(pointer:coarse){#clear,.nav button,.chips button{border-radius:12px}}
+@media(max-width:760px){
+ #panel{border-radius:18px 18px 0 0}#hat{margin-top:-18px;padding-top:8px;height:52px}#grip{position:relative;z-index:5}
+ #grip:before{background:#38211a4d}.detail:not(.finding) #search{display:none}.detail #sign{top:14px}.detail:not(.finding) #body{margin-top:-18px}
+ #who{padding-top:64px}#who>.glyph{top:15px;width:160px;height:120px}.detail #who h1{font-size:26px}.detail #who .long h1{font-size:18px}
+ .pin.sel b{display:block;box-sizing:border-box;line-height:34px;max-width:164px;overflow:hidden;text-overflow:ellipsis}
+ [data-sheet=peek] #panel:not(.drag) #who .far{opacity:0}#who .far{transition:opacity .2s}
+ #sky{border-radius:14px}
+ .bare #bar.tour{left:0;right:0;bottom:0;border-radius:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+.pin.goal i{box-shadow:none!important}
+
+/* Noblecraft 地点导视 · 列表与详情分开绘制 */
+/* 列表、地点详情、选中标记和随便逛逛共用分类色，方位斜条仍由 --w 控制。 */
+.tile:has(.ncSymbol),#who:not(.route),.pin.sel .in,#cap[data-k]{
+ --nc-card:color-mix(in oklab,var(--t) 66%,#fff4e6);
+ --nc-pigment:var(--t)
+}
+.tile:has(.ncSymbol){place-items:center;background:var(--nc-card)}
+#who:not(.route),#cap[data-k],#who:not(.route) .far,#cap[data-k] .far{color:var(--nc-ink,#38211a)}
+#who:not(.route){
+ --nc-side:color-mix(in oklab,var(--nc-pigment) 77%,#30242a);
+ --nc-depth:color-mix(in oklab,var(--nc-pigment) 49%,#30242a);
+ --nc-light:color-mix(in oklab,var(--nc-card) 46%,#fffefa)
+}
+.tile .ncSymbol{width:28px;height:28px;display:block;overflow:visible}
+
+
+#who>.glyph:has(.ncPlace)::after{display:none}
+#who>.glyph:has(.ncPlace){top:30px;right:9px;width:min(45%,180px);height:auto;aspect-ratio:4/3}
+#who>.glyph>.ncPlace{width:100%;height:auto}
+@media(max-width:380px){
+ #who>.glyph:has(.ncPlace){width:41%;top:40px;right:5px}
+ #who:has(.ncPlace)>div{max-width:56%}
+}
+/* 地名和分类整体与插画居中，长标题换行时给上方返回按钮留出空间。 */
+#who.overworld{
+ display:grid;grid-template-columns:minmax(0,1fr) min(46%,160px);align-items:center;gap:4px;
+ min-height:176px;padding:32px 18px 16px 20px
+}
+#who.overworld:before{clip-path:polygon(0 0,100% 0,100% calc(100% - 48px),calc(100% - 96px) 100%,0 100%)}
+#who.overworld>.glyph:has(.ncPlace){grid-area:1/2;position:static;width:100%}
+#who.overworld>div{grid-area:1/1;min-height:0;width:auto;max-width:none;margin-block:22px}
+#who.overworld p{line-height:18px}
+@media(max-width:760px){
+ #who.overworld{min-height:182px;padding-top:40px}
+ #who.overworld>div{margin-block:26px}
+}
+@media(max-width:380px){
+ #who.overworld{grid-template-columns:minmax(0,1fr) 43%;padding-inline:16px 10px;min-height:168px}
+}
+.ncPlace .ncFlash{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .ncPlace .ncTower{animation:ncRise .56s var(--start) cubic-bezier(.2,.77,.24,1) backwards}
+ .ncPlace .ncPine{transform-box:fill-box;transform-origin:50% 100%;animation:ncPlant .4s var(--start,.23s) cubic-bezier(.16,.82,.28,1.18) backwards}
+ .ncPlace .ncOffice rect{animation:ncLit 6.4s var(--lit) ease-in-out infinite}
+ .ncPlace .ncCloudNear{animation:ncDrift 7.6s ease-in-out infinite}
+ .ncPlace .ncCloudFar{animation:ncDrift 10s -5s ease-in-out infinite}
+ .ncPlace .ncTwinkle{transform-box:fill-box;transform-origin:center;animation:ncSpark 3.8s var(--start,.76s) ease-in-out infinite}
+ .ncPlace[data-k="shop"]{--period:4.3s}
+ .ncPlace .ncParcel{transform-origin:77px 113px;animation:ncParcel var(--period) ease-in-out infinite}
+ .ncPlace .ncLid{transform-origin:78px 53px;animation:ncLid var(--period) infinite}
+ .ncPlace .ncBow{transform-origin:0 0;animation:ncBow var(--period) ease-in-out infinite}
+ .ncPlace .ncInside{animation:ncInside var(--period) ease-in-out infinite}
+ .ncPlace .ncConfetti{transform-origin:0 0;animation:ncConfetti var(--period) var(--lag) ease-out infinite}
+ .ncPlace .ncGlint{transform-origin:0 0;animation:ncSpark 3.8s .33s ease-in-out infinite}
+ .ncPlace g:nth-child(odd)>.ncGlint{animation-delay:1.4s}
+ .ncPlace .ncRotor{transform-origin:0 0;animation:ncSpin 22s linear infinite}
+ .ncPlace .ncBolt{animation:ncBolt 3.3s .35s ease-in-out infinite}
+ .ncPlace .ncBuild1,.ncPlace .ncBuild2,.ncPlace .ncBuild3{
+   animation:ncBuild .46s cubic-bezier(.18,.85,.25,1.16) backwards;
+   transform-box:fill-box;transform-origin:50% 100%
+ }
+ .ncPlace .ncBuild2{animation-delay:.085s}
+ .ncPlace .ncBuild3{animation-delay:.17s}
+ .ncPlace .ncSun{animation:ncSun 6.8s ease-in-out infinite}
+ .ncPlace .ncLight{animation:ncLights 6.8s ease-in-out infinite}
+ .ncPlace .ncBuild2 .ncLight{animation-delay:-1.2s}
+ .ncPlace .ncBuild3 .ncLight{animation-delay:-2.3s}
+ .ncPlace .ncFlag{transform-origin:0 5px;animation:ncWind 2.7s ease-in-out infinite}
+ .ncPlace .ncFlag path{animation:ncWaveFlag 2.7s ease-in-out infinite}
+ .ncPlace .ncFocus,.ncPlace .ncShoot{transform-box:fill-box;transform-origin:center;animation:ncFocus 5.4s ease-in-out infinite}
+ .ncPlace .ncShoot{animation-name:ncClick}
+ .ncPlace .ncIris,.ncPlace .ncGlass,.ncPlace .ncFlash{transform-origin:0 0;animation:ncIris 5.4s ease-in-out infinite}
+ .ncPlace .ncGlass{animation-name:ncGlass}
+ .ncPlace .ncFlash{animation-name:ncFlash}
+ .ncPlace .ncShopSign{transform-origin:0 0;animation:ncSwing 3.1s ease-in-out infinite}
+ .ncPlace .ncWindow{animation:ncLights 3.1s ease-in-out infinite}
+ .ncPlace .ncRush{animation:ncRush 1.55s linear infinite}
+ .ncPlace .ncTrain{animation:ncArrival 1.05s cubic-bezier(.2,.64,.24,1) backwards}
+ .ncPlace .ncGem{animation:ncFloat 3.25s ease-in-out infinite}
+ .ncPlace .ncWave{transform-origin:80px 90px;animation:ncRipple 3.25s ease-out infinite}
+}
+@keyframes ncRise{0%{transform:translateY(var(--rise));opacity:0}25%{opacity:1}100%{transform:none}}
+@keyframes ncPlant{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ncLit{0%,7%,44%,100%{fill:var(--ink-off)}13%,34%{fill:var(--nc-pigment)}}
+@keyframes ncDrift{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
+@keyframes ncParcel{
+ 0%,5%,39%,100%{transform:none}
+ 10%{transform:scale(1.04,.94)}16%,25%{transform:scale(.99,.97)}
+ 30%{transform:scale(1.035,.955)}34%{transform:scale(.99,1.01)}
+}
+@keyframes ncLid{
+ 0%,10%,38%,100%{transform:none;animation-timing-function:cubic-bezier(.16,.78,.28,1)}
+ 18%{transform:translate(1px,-15px) rotate(-6deg);animation-timing-function:ease-in-out}
+ 23%{transform:translate(1px,-14px) rotate(-4deg);animation-timing-function:cubic-bezier(.57,0,.86,.45)}
+ 30%{transform:none;animation-timing-function:ease-out}
+ 33%{transform:translateY(-2.4px) rotate(1.3deg);animation-timing-function:ease-in}
+}
+@keyframes ncBow{
+ 0%,6%,43%,100%{transform:none}10%{transform:scale(1.07,.83)}
+ 14%{transform:scale(1.12,.58)}21%{transform:scale(1.07,.62)}
+ 25%{transform:scale(1.08,.65)}30%{transform:scale(1.12,.73)}
+ 34%{transform:scale(.97,1.045)}38%{transform:scale(1.02,.94)}
+}
+@keyframes ncInside{0%,11%,29%,100%{opacity:0}15%,26%{opacity:1}}
+@keyframes ncConfetti{
+ 0%,12%,32%,100%{opacity:0;transform:scale(.2)}
+ 16%{opacity:1}22%{opacity:1;transform:translate(calc(.87 * var(--x)),var(--y)) rotate(44deg)}
+ 31%{opacity:0;transform:translate(var(--x),calc(var(--y) + 7px)) rotate(105deg) scale(.5)}
+}
+@keyframes ncSpark{0%,25%,100%{opacity:.68;transform:scale(.7)}10%{opacity:1;transform:scale(1.28)}64%{opacity:.98;transform:scale(1)}}
+@keyframes ncSpin{to{transform:rotate(360deg)}}
+@keyframes ncBolt{0%,11%,100%{transform:none}4%{transform:scale(1.17);fill:var(--nc-light,#ffd5d2)}}
+@keyframes ncBuild{from{opacity:0;transform:translateY(9px) scaleY(.65)}to{opacity:1;transform:none}}
+@keyframes ncSun{0%,100%{transform:translate(-3px,3px);opacity:.67}48%{transform:translate(5px,-6px);opacity:1}}
+@keyframes ncLights{0%,18%,100%{opacity:1}29%,65%{opacity:.27}}
+@keyframes ncWind{0%,100%{transform:skewY(4deg)}50%{transform:scaleX(.86) skewY(-5deg)}}
+@keyframes ncWaveFlag{
+ 0%,100%{d:path("M0 0Q6-2 13 0T29 0L22 5 29 10Q21 13 14 10T0 10Z")}
+ 50%{d:path("M0 0Q6 3 13 0T29 1L22 6 29 11Q21 8 14 10T0 10Z")}
+}
+@keyframes ncFocus{0%,26%,100%{transform:none;opacity:.66}10%,15%{transform:scale(.86);opacity:1}}
+@keyframes ncClick{0%,12%,23%,100%{transform:none}15%{transform:translateY(1.8px) scale(.98)}}
+@keyframes ncIris{0%,10%,25%,100%{transform:none}15%{transform:rotate(54deg) scale(.7)}}
+@keyframes ncGlass{0%,9%,23%,100%{transform:none}15%{transform:scale(.36)}}
+@keyframes ncFlash{0%,14%,21%,100%{opacity:0}16%{opacity:.9}}
+@keyframes ncSwing{0%,100%{transform:rotate(-9deg)}48%{transform:rotate(8deg)}}
+@keyframes ncRush{0%{transform:translate(-11px,5.5px);opacity:0}40%{opacity:1}100%{transform:translate(19px,-9.5px);opacity:0}}
+@keyframes ncArrival{from{transform:translate(55px,-27.5px)}to{transform:none}}
+@keyframes ncFloat{0%,100%{transform:none}50%{transform:translateY(-6px)}}
+@keyframes ncRipple{0%{transform:scale(.24);opacity:0}14%{opacity:1}80%,100%{transform:scale(1.1);opacity:0}}

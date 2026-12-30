@@ -1,0 +1,227 @@
+/* 城市海报。题签不接管拖动与缩放，世界和播放控制始终在另一层。 */
+#cap{
+  --print:#30242a;
+  --tilt:-7deg;
+  --nc-side:color-mix(in srgb,var(--t) 73%,#30242a);
+  --nc-depth:color-mix(in srgb,var(--t) 49%,#30242a);
+  --nc-light:color-mix(in srgb,var(--nc-card) 44%,#fffefa);
+  inset:0;max-width:none;overflow:hidden;isolation:isolate;transform:none;text-shadow:none;
+  visibility:hidden;transition:opacity .18s,visibility .18s;
+  font:700 14px/1.25 Manrope,"Microsoft YaHei UI","PingFang SC",sans-serif;
+}
+#cap.on{visibility:visible;transition:opacity .2s ease-out}
+#cap[data-k]{color:var(--print)}
+#cap:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(108deg,#1f151af0 0 13%,transparent 70%)}
+.tour-paper{position:absolute;inset:0 auto 0 0;width:50%;height:100%;z-index:-1}
+#cap[data-print="orbit"]{--tilt:0deg}
+#cap[data-print="sprint"]{--tilt:-10deg}
+#cap[data-print="steps"]{--tilt:0deg}
+#cap[data-print="bloom"]{--tilt:-4deg}
+#cap[data-print="ticket"]{--tilt:0deg}
+#cap[data-print="tide"]{--tilt:-4deg}
+#cap[data-print="fold"]{--tilt:-8deg}
+#cap .tour-issue,#cap .tour-edition{position:absolute;left:3.5vw;display:flex;align-items:center;font-weight:800}
+.tour-issue{top:max(5%,env(safe-area-inset-top));gap:16px}
+.tour-issue b{font-size:clamp(20px,2vw,34px);letter-spacing:-.045em}
+.tour-issue span{padding:5px 10px;border-left:2px solid;font-size:clamp(12px,1.1vw,20px)}
+.tour-poster{position:absolute;left:4vw;top:58%;transform:translateY(-50%) rotate(var(--tilt));transform-origin:left center}
+.tour-echo{position:absolute;left:1.5vw;bottom:52%;font-size:min(10.4vw,19dvh);letter-spacing:-.09em;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px #30242a77;transform:rotate(var(--tilt));transform-origin:left bottom}
+.tour-picture{position:absolute;width:min(25vw,42dvh);left:19vw;bottom:55%}
+.tour-picture svg{overflow:visible;display:block;width:100%;height:auto;shape-rendering:geometricPrecision}
+#cap .tour-poster h1{
+  position:relative;display:table;max-width:46vw;font-size:clamp(22px,min(8.2vw,15dvh,calc(40vw / var(--len))),15dvh);
+  padding:.06em .24em .15em .13em;margin:0;color:white;background:var(--print);
+  box-shadow:-.075em .075em 0 white;transform:skew(-7deg);line-height:1.15;font-weight:950;letter-spacing:-.055em;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+.tour-xyz{display:inline-flex;gap:1.4em;align-items:baseline;white-space:nowrap;background:white;margin:8px 0 0 14px;padding:6px 15px;transform:skew(-6deg);box-shadow:5px 5px var(--print);font-size:clamp(12px,1vw,18px)}
+.tour-xyz b{font-size:1.38em;margin-left:2px}
+#cap:is([data-print="orbit"],[data-print="steps"]) h1,
+#cap:is([data-print="orbit"],[data-print="steps"]) .tour-xyz{transform:none}
+#cap:is([data-print="sprint"],[data-print="bloom"]) h1{color:var(--print);background:white;box-shadow:-.075em .075em 0 var(--print)}
+#cap:is([data-print="sprint"],[data-print="bloom"]) .tour-xyz{background:var(--print);color:white;box-shadow:5px 5px white}
+#cap[data-print="orbit"] .tour-echo{letter-spacing:-.07em;color:#fff8;-webkit-text-stroke:0}
+#cap[data-print="steps"] .tour-echo{font-size:min(8.8vw,16dvh);letter-spacing:-.055em}
+#cap[data-print="bloom"] .tour-echo{color:#fff9;-webkit-text-stroke:0}
+#cap[data-print="sprint"] .tour-echo{font-style:italic}
+#cap[data-print="ticket"] h1,#cap[data-print="ticket"] .tour-xyz{transform:none;box-shadow:none}
+#cap[data-print="ticket"] .tour-xyz{margin:0 0 0 1px}
+#cap[data-print="ticket"] .tour-echo{font-size:min(9vw,16dvh);letter-spacing:-.055em}
+#cap[data-print="tide"] .tour-echo{color:#fff9;-webkit-text-stroke:0}
+#cap[data-print="tide"] h1{color:var(--print);background:white;box-shadow:0 .07em var(--print);border-radius:.28em;padding-inline:.25em}
+#cap[data-print="tide"] .tour-xyz{background:var(--print);color:white;border-radius:2em;box-shadow:none}
+#cap[data-print="fold"] .tour-echo{font-style:italic;color:#fff6;-webkit-text-stroke:1px #30242a66}
+#cap[data-k="works"] .tour-echo{font-size:min(8.9vw,16dvh)}
+@media(min-width:761px),(orientation:landscape){
+  #cap:is([data-print="steps"],[data-print="orbit"]) .tour-picture{bottom:52%;left:20vw}
+  #cap:is([data-print="steps"],[data-print="orbit"]) .tour-poster{top:59%}
+  #cap[data-print="sprint"] .tour-picture{left:18vw;bottom:57%}
+  #cap[data-print="sprint"] .tour-poster{top:59%}
+  #cap[data-print="bloom"] .tour-picture{left:20vw;bottom:54%}
+  #cap[data-print="ticket"] .tour-picture{bottom:49%;left:21vw}
+  #cap[data-print="ticket"] .tour-poster{top:59%}
+  #cap[data-print="tide"] .tour-picture{bottom:53%}
+  #cap[data-print="fold"] .tour-picture{left:17vw;bottom:56%}
+}
+.tour-edition{bottom:5%;gap:8px}
+.tour-edition i{width:36px;height:2px;background:currentColor;transform:rotate(-45deg)}
+.tour-edition b{font-size:clamp(25px,2.5vw,42px);letter-spacing:-.06em}
+#bar.tour .tour-track{
+  position:absolute;left:18px;right:18px;bottom:3px;height:3px;border-radius:9px;
+  background:var(--fill);overflow:hidden;pointer-events:none;
+}
+#bar.tour .run{
+  inset:0;height:100%;transform:none;clip-path:inset(0 100% 0 0 round 9px);
+  background:var(--tour-color,var(--ink));
+}
+@media(prefers-reduced-motion:reduce){#bar.tour .tour-track{display:none}}
+/* 每站约九秒。图案在第一秒就开始动，裁边、字标和插画保持独立。 */
+@media(prefers-reduced-motion:no-preference){
+  #cap.on .bloom-rays{transform-origin:200px 526px;animation:paper-rays 50s linear infinite}
+  #cap.on :is(.paper-spark,.ticket-star,.step-cross,.step-chips path){
+    transform-box:fill-box;transform-origin:center
+  }
+  #cap.on .paper-spark{animation:paper-spark 3.3s ease-in-out infinite}
+  #cap.on .paper-spark:nth-child(2){animation-delay:-2.7s}
+  #cap.on .paper-spark:nth-child(3){animation-delay:-1.45s}
+
+  #cap.on .bolt-line{animation:paper-trace 3.4s linear infinite}
+  #cap.on .bolt-echo{animation-delay:.16s}
+  #cap.on .bolt-swipe{animation:paper-swipe 3.4s ease-in-out infinite}
+
+  #cap.on .orbit-arc{animation:paper-groove 6s linear infinite}
+  #cap.on .orbit-bead{transform-origin:255px 500px;animation:paper-bead 5.4s ease-in-out infinite alternate}
+  #cap.on .race-checks{animation:paper-race 1.45s linear infinite}
+  #cap.on .speed-tabs{animation:paper-slide 2.7s ease-in-out infinite}
+  #cap.on .speed-streak{opacity:.8;animation:paper-speed 2.8s linear infinite}
+
+  #cap.on .step-panels{opacity:.58}
+  #cap.on .step-light{animation:paper-light 3.2s ease-in-out infinite}
+  #cap.on .step-chips path{animation:paper-hop 3.2s var(--out) infinite}
+  #cap.on :is(.step-light,.step-chips path):nth-child(2){animation-delay:-2.7s}
+  #cap.on :is(.step-light,.step-chips path):nth-child(3){animation-delay:-2.2s}
+  #cap.on .step-cross{animation:paper-cross 3.2s ease-in-out infinite}
+
+  #cap.on .ticket-dashes{animation:paper-tear 1.35s linear infinite}
+  #cap.on .ticket-star{animation:paper-rock 3.2s ease-in-out infinite}
+  #cap.on .ticket-scan{animation:paper-scan 3.2s var(--out) infinite}
+
+  #cap.on .tide-foam{animation:paper-tide 4.5s ease-in-out infinite}
+  #cap.on .tide-swell{animation:paper-swell 5.5s ease-in-out infinite}
+  #cap.on .tide-crest{animation:paper-crest 4.5s ease-in-out infinite}
+  #cap.on .tide-bubbles circle{animation:paper-rise 3.6s ease-in-out infinite}
+  #cap.on .tide-bubbles circle:nth-child(2){animation-delay:-2.9s}
+  #cap.on .tide-bubbles circle:nth-child(3){animation-delay:-1.4s}
+  #cap.on .fold-plane{animation:paper-glide 4.4s ease-in-out infinite}
+  #cap.on .plane-wake{animation:paper-wake 4.4s ease-in-out infinite}
+  #cap.on .fold-top,#cap.on .fold-light{animation:paper-facet 4.4s ease-in-out infinite}
+  #cap.on .fold-light{animation-delay:-2.2s}
+}
+@keyframes paper-rays{to{transform:rotate(1turn)}}
+@keyframes paper-spark{
+  0%,100%{transform:scale(.72) rotate(-8deg);opacity:.6}
+  25%{transform:scale(1.12) rotate(4deg);opacity:1}
+  51%{transform:scale(.86) rotate(0deg);opacity:.85}
+  68%{transform:scale(1);opacity:1}
+}
+@keyframes paper-trace{
+  0%{stroke-dashoffset:300;opacity:0}
+  10%,67%{opacity:.88}
+  84%,100%{stroke-dashoffset:-1770;opacity:0}
+}
+@keyframes paper-swipe{
+  0%{transform:translateX(-760px);opacity:0}
+  15%,49%{opacity:.17}
+  74%,100%{transform:translateX(700px);opacity:0}
+}
+@keyframes paper-groove{to{stroke-dashoffset:250}}
+@keyframes paper-bead{from{transform:rotate(9deg)}to{transform:rotate(-30deg)}}
+@keyframes paper-race{to{transform:translateX(60px)}}
+@keyframes paper-speed{to{stroke-dashoffset:-500}}
+@keyframes paper-slide{0%,85%,100%{transform:none}40%{transform:translateX(56px)}}
+@keyframes paper-light{0%,57%,100%{opacity:.16}22%{opacity:1}}
+@keyframes paper-hop{0%,65%,100%{transform:none}24%{transform:translateY(-24px) scale(.85)}}
+@keyframes paper-cross{0%,20%{transform:none}58%,100%{transform:rotate(90deg)}}
+@keyframes paper-tear{to{stroke-dashoffset:-25}}
+@keyframes paper-rock{0%,85%,100%{transform:rotate(-8deg)}38%{transform:rotate(21deg) scale(1.13)}}
+@keyframes paper-scan{
+  0%,8%{transform:translateY(-3px);opacity:0}
+  15%,50%{opacity:.95}
+  60%,100%{transform:translateY(140px);opacity:0}
+}
+@keyframes paper-tide{0%,100%{transform:translate(-25px,12px)}50%{transform:translate(59px,-20px);opacity:.67}}
+@keyframes paper-swell{50%{transform:translate(-70px,29px)}}
+@keyframes paper-crest{50%{transform:translate(27px,-26px);opacity:.63}}
+@keyframes paper-rise{50%{transform:translate(12px,-36px);opacity:.55}}
+@keyframes paper-glide{
+  0%,100%{transform:translate(-12px,12px) rotate(2deg)}
+  42%{transform:translate(50px,-6px) rotate(1deg)}
+  70%{transform:translate(16px,10px) rotate(5deg)}
+}
+@keyframes paper-wake{0%,65%,100%{opacity:0;transform:translateX(10px)}30%{opacity:.8;transform:translateX(-25px)}}
+@keyframes paper-facet{0%,100%{opacity:.8}50%{opacity:.24}}
+@media(max-width:760px) and (orientation:portrait){
+  #bar.tour .tour-track{bottom:calc(4px + env(safe-area-inset-bottom));left:12px;right:12px}
+}
+@media(max-width:760px) and (orientation:landscape){
+  #bar.tour .tour-track{bottom:2px;height:2px}
+}
+.bare:has(#bar.tour:not([hidden])) #map .leaflet-marker-pane{visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  #cap.on .tour-paper{animation:tour-fold .38s var(--out) both}
+  #cap.on h1{animation:tour-cut .36s .08s var(--out) both}
+  #cap.on .tour-xyz{animation:tour-cut .32s .15s var(--out) both}
+  @keyframes tour-cut{from{clip-path:inset(-20% 110% -35% -20%)}to{clip-path:inset(-20% -20% -35% -20%)}}
+  @keyframes tour-fold{from{translate:-5% 0}to{translate:0 0}}
+}
+/* 窄窗口的页眉、页码可能超出异形轮廓，给文字留出纸面。 */
+@media(max-width:1130px) and (min-width:761px),(max-width:760px) and (orientation:landscape){
+  #cap .tour-issue,#cap .tour-edition{left:0;padding:3px 14px 3px 3.5vw;background:var(--nc-card)}
+  #cap .tour-issue{gap:8px}
+  #cap[data-print="ticket"] .tour-issue,#cap[data-print="ticket"] .tour-edition{background:color-mix(in srgb,var(--nc-card) 68%,white)}
+  #cap[data-print="ticket"] .ticket-star{display:none}
+  .tour-issue b{font-size:clamp(16px,2.1vw,21px)}
+  .tour-issue span{padding:3px 0 3px 8px;font-size:clamp(10px,1.2vw,13px)}
+  #cap .tour-edition{font-size:12px;gap:6px}
+  .tour-edition i{width:22px}
+  .tour-edition b{font-size:23px}
+}
+@media(max-width:1020px){
+  #bar.tour{gap:9px}
+  #bar.tour button{padding-inline:11px}
+  .tour-issue{gap:9px}
+  .tour-xyz{gap:10px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #cap{bottom:calc(var(--bar-height,120px) - 2px)}
+  .tour-paper{inset:auto 0 0;width:100%;height:52%}
+  .tour-sheet{transform:matrix(0,-1,1,0,0,1000)}
+  @keyframes tour-fold{from{translate:0 5%}to{translate:0 0}}
+  #cap:before{background:linear-gradient(#19151d8a,transparent 25%)}
+  #cap .tour-issue{left:6vw;top:calc(4% + env(safe-area-inset-top));color:white;text-shadow:0 2px 8px #000b}
+  .tour-poster{top:77%;left:7vw}
+  #cap[data-print="sprint"] .tour-poster{top:79%}
+  #cap[data-print="sprint"] .tour-echo{color:#fff8;-webkit-text-stroke:1px #30242a88}
+  #cap[data-print="sprint"] .tour-edition{background:var(--nc-card);padding-inline:6px}
+  .tour-picture{bottom:32%;left:48vw;width:min(47vw,27dvh)}
+  #cap .tour-poster h1{font-size:clamp(18px,min(13vw,9dvh,calc(76vw / var(--len))),13vw);max-width:81vw}
+  .tour-xyz{padding:4px 10px;gap:9px;font-size:clamp(10px,2.8vw,14px)}
+  #cap[data-print] .tour-echo{left:4vw;bottom:33%;font-size:min(17vw,13dvh)}
+  #cap .tour-edition{left:auto;right:5vw;bottom:2.6%;font-size:11px}
+  #cap[data-print="ticket"] .tour-edition{left:47%;right:auto;transform:translateX(-50%);white-space:nowrap}
+  #cap[data-print="ticket"] .tour-echo{color:#fffc;-webkit-text-stroke:0}
+  .tour-edition b{font-size:20px}
+  .tour-edition i{width:16px}
+  .bare #bar.tour{gap:6px;padding:8px 9px calc(12px + env(safe-area-inset-bottom))}
+  #bar.tour #stop button{padding-inline:5px}
+}
+@media(max-width:760px) and (orientation:landscape){
+  .bare #bar.tour{left:auto;bottom:9px;right:10px;border-radius:14px;padding:6px;gap:4px}
+  #bar.tour button{font-size:12px;height:32px;padding-inline:8px}
+  #bar.tour .seg button{height:30px}
+  #stop [data-act=hold]{min-width:55px}
+  .tour-issue b{font-size:17px}
+  .tour-issue span{font-size:11px}
+  .tour-xyz{font-size:10px;padding:4px 8px}
+  .tour-edition{font-size:11px}
+}

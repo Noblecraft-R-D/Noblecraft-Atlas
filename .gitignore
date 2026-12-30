@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+*.zip
+*.env
+.env.*
+.DS_Store
+Thumbs.db
+*.local.*
+tiles/
+up/
+*.pem
+*.key
+*.yml
+*.yaml
+web/

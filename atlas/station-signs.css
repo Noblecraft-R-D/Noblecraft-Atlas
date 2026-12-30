@@ -1,0 +1,39 @@
+/* 字标本身保持水平。切角、叠纸和色面在文字背后独立构成。 */
+.flight-field .fl-name:not([data-sign="0"]){
+ --dark:#171921;--white:#fffefa;--fg:var(--white);--bg:var(--dark);
+ position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
+ height:1.93em;min-height:0;gap:.36em;padding:0 .62em 0 .38em;margin:0;
+ font:800 14px/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ border:none;border-radius:0;color:var(--fg);background:none;box-shadow:none;isolation:isolate;
+ filter:drop-shadow(0 1px 2px #04112085);white-space:nowrap;overflow:visible;cursor:pointer
+}
+.fl-name:not([data-sign="0"])::before{
+ content:"";position:absolute;inset:0;background:var(--bg);z-index:-1;pointer-events:none
+}
+.fl-name:not([data-sign="0"]) i{
+ position:relative;display:grid;place-items:center;width:1.36em;height:1.36em;
+ color:var(--cat);flex:none;background:none;font:inherit
+}
+.fl-name:not([data-sign="0"]) i svg{width:100%;height:100%;display:block;overflow:visible}
+.flight-field .fl-name:not([data-sign="0"]).fl-origin{font-size:16px}
+.flight-field .fl-name:not([data-sign="0"]):is(.fl-on,:focus-visible,:hover){filter:drop-shadow(0 1px 2px #04070b99) drop-shadow(0 0 3px color-mix(in srgb,var(--cat) 52%,transparent))}
+@media(prefers-reduced-motion:no-preference){
+ .fl-name:not([data-sign="0"]):is(.fl-on,:focus-visible,:hover) i{animation:signLift .28s cubic-bezier(.2,.65,.3,1)}
+ @keyframes signLift{0%{transform:translateY(0)}48%{transform:translateY(-.15em)}100%{transform:translateY(0)}}
+}
+/* B */
+.flight-field .fl-name[data-sign=B]{--fg:var(--dark);--bg:var(--white);padding:0 .72em 0 .22em}
+.fl-name[data-sign=B]::before{border-radius:2em}
+.fl-name[data-sign=B] i{border-radius:50%;width:1.51em;height:1.51em;background:var(--cat);color:var(--dark)}
+.fl-name[data-sign=B] i svg{width:80%;height:80%}
+.flight-field .fl-name[data-sign=B].fl-origin{--bg:var(--dark);--fg:var(--white)}
+.fl-name[data-sign=B].fl-origin i{color:var(--white)}
+/* C */
+.flight-field .fl-name[data-sign=C]{padding:0 .22em;gap:.3em;text-shadow:0 1px 3px #080e19,0 0 5px #080e19;-webkit-text-stroke:.03em currentColor}
+.fl-name[data-sign=C]::before{inset:0 -.25em;background:radial-gradient(ellipse closest-side,#070d1ecf,#070d1e80 64%,transparent);transform:scale(1.42,1.56)}
+.fl-name[data-sign=C] i{filter:drop-shadow(0 1px 2px #101524aa)}
+.fl-name[data-sign=C].fl-origin i{width:1.52em;height:1.52em}
+@media(max-width:1010px),(max-height:520px){
+ .flight-field .fl-name:not([data-sign="0"]){font-size:11px}
+ .flight-field .fl-name:not([data-sign="0"]).fl-origin{font-size:12px}
+}
