@@ -6,7 +6,7 @@ Noblecraft Atlas is the Dynmap front end we built for our Minecraft server. It u
 
 ![Port Iris with its place card open and markers for the market, jetty and lighthouse](docs/images/places-en.jpg)
 
-*These screenshots show a fictional archipelago with English labels added for the preview. The current release uses Simplified Chinese and displays your own server’s map.*
+*The islands and players in these screenshots are fictional. We added English labels for the preview. The current release uses Simplified Chinese and displays your own server’s map and players.*
 
 ## Places
 
@@ -15,6 +15,16 @@ Click a cube on the map to read about a place, copy its coordinates, share a lin
 The places list starts with the places closest to the center of the map. Once you open a place, **Nearby** measures distance from that place instead. It lists up to six other places within 3,000 blocks in the same world, nearest first. Only named markers in sets visible by default appear here.
 
 Zoom out to see the nearby places together or switch back to the close-up view.
+
+## Players
+
+Open **Players** below the search box to see who’s online and which world each player is in. Click a name to follow that player as they move. Hover over their avatar on the map or click it to see their X, Y and Z coordinates. Drag the map or click **Stop** to stop following.
+
+![Seven players are online. Atlas is following MiraTide at the jetty, with coordinates shown above the player’s avatar.](docs/images/players-en.jpg)
+
+MiraTide is less than 40 blocks from the jetty, so the list shows just the world and place name. Farther away, Atlas adds a direction and distance. Fern_07, for example, is 195 blocks south of Highkeep. When there’s no named place within 1,500 blocks, Atlas shows X and Z coordinates, as it does for NovaKite.
+
+Players in worlds without a public map may still appear in the list, but Atlas can’t show their location.
 
 ## Take a tour
 
@@ -37,7 +47,6 @@ Choose a departure point to see every destination you can reach from it. In this
 | Feature | How it works |
 |---|---|
 | Search | Press `/` or click the search box. Enter a place name, a player name or coordinates in X Z or X Y Z order, such as `100 -200` or `100 64 -200`. |
-| Players | Click a player’s name to follow them. Drag the map or use the stop button to stop following. Atlas can only locate players in worlds with a public map. |
 | Layers | Open the layers menu on the right to show or hide individual marker sets, place names and online players. |
 | Chat | If the server has web chat enabled, you can read in-game messages in the lower left. You can also send messages if the server allows guests to post without signing in. |
 
