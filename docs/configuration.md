@@ -1,75 +1,115 @@
-# 配置指南
+# Configuring Noblecraft Atlas
 
-所有选项都在 [atlas/config.js](../atlas/config.js)。下方的名称和 ID 均为虚构示例。请在现有对象中替换对应字段，保留其余字段，再刷新网页。
+[简体中文](configuration.zh-CN.md) / [Back to the README](../README.md) / [Configuration file](../atlas/config.js)
 
-## 在哪里找 ID
+Edit [atlas/config.js](../atlas/config.js) and refresh the map. Each example shows a section of the file. Replace only the corresponding settings. Visitors can read the full file, so keep passwords and keys out of it.
 
-以 Dynmap 的网页根目录为起点，在浏览器中打开以下路径。
+## Finding world, marker set and marker IDs
 
-| 路径 | 需要的值 |
-| --- | --- |
-| `up/configuration` | `worlds[].name` 是世界 ID，`maps[].name` 是视角 ID |
-| `tiles/_markers_/marker_isles.json` | 把 `isles` 换成自己的世界 ID。`sets` 下的键是图层 ID，每层 `markers` 下的键是标记 ID |
+Open the following paths relative to your Dynmap base URL.
 
-例如，`sets.harbor.markers.pier` 对应的航线站点写作 `harbor/pier`。界面上显示的名称来自 `label`。更改标记的显示名称无需重新填写航线。
+| Path | Where to look |
+|---|---|
+| `up/configuration` | In `worlds`, each world’s `name` is its ID. Within that world’s `maps` array, each map’s `name` is the view ID. |
+| `tiles/_markers_/marker_isles.json` | Replace `isles` with your world ID. The keys under `sets` are marker set IDs. The keys under each set’s `markers` are marker IDs. |
 
-## 首页与图层
+For example, a pier listed under `sets.harbor.markers.pier` has the set ID `harbor` and the marker ID `pier`. Use `harbor/pier` in the list of flight stops. You can rename the pier in Dynmap without updating that list as long as both IDs stay the same.
+
+## Page title and default map
 
 ```js
-title: '群岛地图',
+title: 'Isles Map',
 brand: 'Isles',
 start: { world: 'isles', map: 'east', zoom: 3 },
 worlds: ['isles', 'caves'],
+classic: 'classic/index.html',
+```
+
+| Setting | What it controls |
+|---|---|
+| `title` | The browser tab title. Leave it blank to use Dynmap’s page title. If both are blank, the tab reads Atlas. |
+| `brand` | The name above the place list and on tour posters. Defaults to the page title. |
+| `start` | The world, view and zoom level when the map opens. A shared place link takes you to the position and view saved in the link. |
+| `worlds` | The order of the world tabs. Any other public worlds appear after the ones you list. |
+| `classic` | The path to your previous map relative to Dynmap’s web directory. Leave this blank to hide the link. |
+
+## Place icons and colors
+
+```js
 groups: {
-  harbor: { model: 'portal', order: 1, rank: 1, word: 'PORT' },
-  trails: { model: 'sight', order: 2, color: '#35885c', card: '#a8e6bf' },
+  harbor: { model: 'portal', color: '#478ec7', card: '#a9d9ff', order: 1 },
+  trails: { model: 'sight', order: 2, rank: 1, word: 'TRAILS' },
 },
 ```
 
-- `title` 控制浏览器标签页标题，`brand` 控制面板和游览海报的署名。两者留空时沿用 Dynmap 的网页标题，缺少标题时显示 Atlas。
-- `start` 设置默认视野。带位置的分享链接优先。`worlds` 只调整世界顺序，未列出的公开世界仍可访问。
-- `groups` 的键使用图层 ID。`color` 是地图色，`card` 是卡片色，均使用六位十六进制颜色。`order` 小的排在前面，`rank` 小的优先显示地图标签，建议取 1 至 3。`word` 可改游览海报的背景字。
-- `model` 控制列表图标与大幅插画。可选 `pin`、`town`、`sight`、`works`、`shop`、`castle`、`portal`、`spawn`。一个样式可供多个图层共用。
-- `classic` 可填写旧版入口相对网页根目录的路径，例如 `classic/index.html`，留空时隐藏入口。
+Use marker set IDs as keys in `groups`. Sets with the same ID share these settings across worlds.
 
-## 自动游览与地点说明
+| `model` | List icon | Illustration on place cards and tour posters |
+|---|---|---|
+| `pin` | Map pin | Map pin (default) |
+| `town` | House | City skyline |
+| `sight` | Photo | Camera |
+| `works` | Lightning bolt | Gear |
+| `shop` | Shopping cart | Gift box |
+| `castle` | Flag | Castle |
+| `portal` | Train | Train emerging from a tunnel |
+| `spawn` | Crystal | Floating crystal |
+
+Use six-digit hex colors for `color` (the cube on the map) and `card` (the place card background). `word` sets the lettering behind the place name on tour posters.
+
+Lower `order` values put a set closer to the top of the list. When labels overlap on the map, lower `rank` values give a set’s labels higher priority. The default rank is 2.
+
+## Tours and place descriptions
 
 ```js
 tour: { groups: ['harbor', 'trails'], seconds: 10, zoom: { harbor: 5 } },
 notes: {
-  'isles/浮桥': { desc: '沿木栈道向东可到观景台。', link: '/guide/pier', tourZoom: 4 },
+  'isles/Pier': { desc: 'Follow the boardwalk east to the lookout.', link: '/guide/pier', tourZoom: 4 },
 },
 ```
 
-`tour.groups` 留空时使用所有默认可见的命名地点。`seconds` 为每站停留秒数。`zoom` 按图层调整缩放。地点说明使用「世界 ID/地点显示名称」作为键，同一世界的同名地点会共用说明。`tourZoom` 优先于图层缩放。
+Leave `tour.groups` empty to include every named place in a set that's visible by default. This example limits the tour to the `harbor` and `trails` sets and gives visitors ten seconds at each stop.
 
-## 航线
+Use `world ID/place name` as the key in `notes`. Places with the same name in the same world share a description. Set `desc` to supply your own text or leave it blank to keep Dynmap’s description. `link` sets the destination of the **查看介绍** link.
 
-将 [示例站点](../examples/stations.js) 中的对象作为 `flights` 的值。最简配置需要两个站点。
+`tour.zoom` sets the zoom level for a whole marker set. A place’s `tourZoom` overrides that setting. Here, the tour shows the Pier at zoom level 4 and other places in `harbor` at level 5. Atlas may zoom out one level on smaller screens, including phones in portrait orientation.
+
+## Flight routes
 
 ```js
 flights: {
-  world: 'isles', title: '空中巴士', fare: '',
+  world: 'isles', title: 'Air Shuttle', fare: '',
   stations: ['harbor/pier', 'trails/beacon'],
 },
 ```
 
-第一个站点作为默认出发站。其他站也能作为出发站，站点之间可以往返。当前版本把同一世界里列出的站点视为互通，只展示路线和距离，不执行游戏内传送或扣费。票价文本留空时隐藏整行。站点应为有名称且默认可见的标记，重复和缺失的标记会跳过。第一站缺失或有效站点不足两个时，入口自动隐藏。
+Set `world` to the world ID and list each stop in `stations` as `set ID/marker ID`. The first stop is the default departure point. Every stop has a direct route to every other stop. Atlas gets stop names and coordinates from Dynmap. See the [sample network](../examples/stations.js) for a longer list.
 
-## 交通网与边界
+Stops need a name and must belong to a set that's visible by default. Atlas skips duplicates and invalid entries. It hides the flight menu if the first stop is invalid or fewer than two valid stops remain.
+
+Open **图层** in that world, choose **Air Shuttle**, select a departure point and hover over a destination to preview the route. The number beside each destination is the straight-line horizontal distance in blocks. Leave `fare` blank to hide the one-way fare. Atlas displays routes and fares only. Your server handles travel and payments in the game.
+
+## Transit lines and linked stops
 
 ```js
 transit: {
   overworld: 'isles', nether: 'caves',
   lineSets: ['routes'], stationSets: ['stops'],
-  portalIcon: 'portal', pairs: { '北码头站': '浮桥' },
+  portalIcon: 'portal', pairs: { 'North Dock Station': 'Pier' },
   hub: { x: 0, z: 0 }, snap: 24, scale: 8,
 },
+```
+
+In this example, the lines and stops are both in `caves`. Add the IDs of the Dynmap sets containing your route lines to `lineSets` and those containing your station markers to `stationSets`. Atlas assigns each stop to the nearest line within a horizontal distance of `snap` blocks (24 by default). Set `hub` to the X and Z coordinates of the interchange or leave it as `null` if there isn't one.
+
+For stops that use the `portalIcon` icon, Atlas looks for a place with the same name in the world specified by `overworld`. If the names differ or the stop uses another icon, enter both names in `pairs`.
+
+For example, North Dock Station is at X 10, Z 20 in `caves`. With `scale` set to 8, Atlas looks for a place called Pier near X 80, Z 160 in `isles`. If several places share the name, Atlas picks the closest one. The two places link to each other only if the match is less than 400 blocks from the projected position.
+
+## World borders
+
+```js
 limits: { isles: 5000 },
 ```
 
-交通网读取 `nether` 指定世界中已有的命名折线和站点。线路与站点图层分别填入 `lineSets`、`stationSets`。`snap` 是站点到线路的最大吸附距离，单位为格。可选的 `hub` 指定换乘中心坐标，留空用 `null`。
-
-带 `portalIcon` 图标或在 `pairs` 中指定的站点可关联另一个世界。出口坐标按 `scale` 换算，优先使用换算位置附近的同名或配对地点。`pairs` 两侧均填写显示名称。
-
-`limits` 为每个世界独立设置正方形边界的半边长。示例表示 X、Z 范围均为 −5000 至 5000。它只控制网页边缘的渐隐和风纹，适用于以原点为中心的地图。省略世界 ID 即关闭该世界的效果。
+Use `limits` for square maps centered on X 0, Z 0. Enter the distance from the center to one edge. Here, both X and Z run from −5,000 to 5,000. The map fades at the edges, with animated wind trails beyond them. This has no effect on the in-game world border. Omit a world to leave its edges unchanged.

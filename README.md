@@ -1,51 +1,64 @@
 # Noblecraft Atlas
 
-一套面向 Dynmap 的中文卫星图前端。沿用服务器已有的世界、地图视角和标记图层。玩家可以搜索地点、在线玩家或坐标，收藏地点，查看周边，也可以点「随便逛逛」自动游览。
+[简体中文](README.zh-CN.md) / [Download ZIP](https://github.com/Noblecraft-R-D/Noblecraft-Atlas/releases/latest/download/Noblecraft-Atlas.zip) / [Download source](https://github.com/Noblecraft-R-D/Noblecraft-Atlas/archive/refs/heads/main.zip) / [Configuration](docs/configuration.md) / [Build the ZIP](#build-the-zip)
 
-[下载安装包](https://github.com/Noblecraft-R-D/Noblecraft-Atlas/releases/latest/download/Noblecraft-Atlas.zip) · [所有版本](https://github.com/Noblecraft-R-D/Noblecraft-Atlas/releases) · [基础配置](atlas/config.js) · [扩展配置](docs/configuration.md)
+Noblecraft Atlas is the Dynmap front end we built for our Minecraft server. Noblecraft R&D maintains the project. The map interface is currently in Simplified Chinese.
 
-## 先试用，保留原首页
+Atlas reads world names, map views and marker sets directly from Dynmap. You can keep your existing markers and map tiles without rendering the worlds again.
 
-1. 确认现有 Dynmap 网页能正常打开。下载发布页里的 **Noblecraft-Atlas.zip**，解压到本机。
-2. 只把解压得到的 `atlas/` 文件夹复制到 Dynmap 网页根目录，通常是 `plugins/dynmap/web/`。保留里面已有的文件和 `tiles/`。
-3. 在原地图根地址后加上 `atlas/index.html`。例如，地图挂在 `/maps/` 下时，试用地址就是 `/maps/atlas/index.html`。
+## Installation
 
-网页直接读取同一站点的 Dynmap 数据，无需填写服务器地址、安装前端依赖或重新渲染地图。请通过服务器访问，双击本地 HTML 无法加载地图。
+You need a running Dynmap server with at least one public HD map (`HDMapType`). Atlas doesn't support web login or display protected worlds and maps. Hosting the map tiles alone won't work.
 
-**设为首页**　先把原来的 `index.html` 备份到网页目录之外，再将安装包顶层的 `index.html` 复制到网页根目录。保留旁边的 `atlas/`，两个入口共用同一份配置。恢复旧首页时换回备份即可。
+1. Extract `Noblecraft-Atlas.zip` and copy the `atlas` folder into Dynmap’s web directory, usually `plugins/dynmap/web/`.
+2. Append `atlas/index.html` to your map’s base URL. For example, if Dynmap is at `/maps/`, open `/maps/atlas/index.html`. Your existing map stays at its usual address.
+3. To make Atlas the default, back up the original `index.html` outside the web directory. Replace it with the `index.html` from the **top level of the ZIP**. To switch back, restore the original file.
 
-**升级**　备份现有的 `atlas/config.js`，更新网页文件后对照新版配置合并自己的修改。使用首页入口时同时更新顶层的 `index.html`。
+If you use a reverse proxy, serve `up/configuration`, `up/world/` and `tiles/` under the same base URL as the map. Opening the extracted HTML file directly from your computer won't load the map.
 
-## 默认行为
+## Using the map
 
-- 世界、视角和分类显示服务器提供的名称。未指定样式的图层使用通用图钉，按图层 ID 分配稳定的颜色。
-- 地图支持图层开关、玩家跟随、地点分享、附近地点和自动游览。收藏与显示偏好保存在访客的浏览器中。
-- 「随便逛逛」从默认可见、有名称的地点中抽取。聊天和玩家信息取决于服务器开放的功能。
-- 航线、跨世界交通网络和边界效果默认关闭。安装包内没有预设的站点、票价、地点分类或世界边界。
+| Feature | How it works |
+|---|---|
+| Search | Press `/` or click the search box. Enter a place name, a player name or coordinates in X Z or X Y Z order, such as `100 -200` or `100 64 -200`. |
+| Players (玩家) | Click a name in the player list to follow that player as they move. Drag the map or click **停止** to stop following. Atlas can't locate players in worlds without a public map. |
+| Places (地点) | The places closest to the center of the map appear first. Click a place to read its description, copy its coordinates, share a link or add it to your favorites. Your browser stores your favorites and recently viewed places. |
+| Nearby (附近) | A place’s details show up to six other places within 3,000 blocks in the same world, nearest first. Only named markers in sets visible by default qualify. Click **周边** to see them together or **近景** to zoom back in. |
+| Layers (图层) | Open the layers menu on the right to toggle individual marker sets, place names and online players. |
+| Take a tour (随便逛逛) | Atlas visits places in random order and stays at each for nine seconds by default. Click **停一下** to pause or **就看这里** to end the tour and open the current place’s details. |
+| Chat (聊天) | If the server has web chat enabled, you can read in-game messages in the lower left. You can also send messages if the server allows guests to post without signing in. |
 
-## 按自己的服务器调整
+Right-click anywhere on the map to copy the coordinates or a link to that spot. Press `1` through `9` to switch worlds in the order they appear. Press `V` to cycle through the current world’s map views or `H` to hide and restore the controls.
 
-直接编辑 [atlas/config.js](atlas/config.js)。保留默认值就能使用。要给某个图层指定图标和颜色，只需替换其中的 `groups` 字段，例如把 ID 为 `builders` 的图层放在前面。
+## Configuration
+
+Atlas uses your existing Dynmap marker sets without any changes to [atlas/config.js](atlas/config.js). By default, each set uses a pin icon and gets its color from its ID.
+
+To put the `harbor` set first and give its places a train icon in the list, replace `groups: {},` with the following entry.
 
 ```js
 groups: {
-  builders: { model: 'castle', color: '#478ec7', card: '#a9d9ff', order: 1 },
+  harbor: { model: 'portal', color: '#478ec7', card: '#a9d9ff', order: 1 },
 },
 ```
 
-这里的 `builders` 是示例 ID。图层名称仍取自 Dynmap。如何找 ID、设置品牌、添加航线和交通线路，见[配置指南](docs/configuration.md)。所有前端配置都可被访客读取，请勿填写任何密钥或密码。
+`color` sets the color of the cube on the map. `card` sets the background behind the list icon and the heading on the details panel. Change the set’s display name in Dynmap.
 
-## 适用范围
+Flight routes, cross-world transit and world border effects are off by default. The [configuration guide](docs/configuration.md) covers these options and explains where to find marker set IDs. Visitors can read the entire configuration file. Keep passwords and keys out of it.
 
-需要公开的 Dynmap 高清地图（`HDMapType`），以及同源的 `up/configuration`、`up/world/` 和 `tiles/` 路径。反向代理要同时转发这些路径和前端文件。当前版本不提供登录页面，不显示受保护的世界或视角，也不支持只导出静态瓦片的部署。
+To upgrade, back up `atlas/config.js`, replace the `atlas` folder and copy your settings into the new configuration file. If Atlas is your default map, also replace the `index.html` in the web directory.
 
-如果页面能打开但没有地点，请先检查标记功能和 `tiles/_markers_/marker_<世界ID>.json`。图层的隐藏选项仅影响显示，敏感内容应由服务器控制访问。
+## Build the ZIP
 
-## 开发与许可
+You only need Git and Node.js 22 or later if you want to build the package yourself.
 
-在 Git 工作副本中使用 Node.js 22 或更新版本，无需安装 npm 依赖。
+Clone the repository and stage any local changes with `git add`. The packaging script reads files from the Git index. Move any existing `dist` directory out of the way, then run these commands from the repository root.
 
-- `npm test` 运行自动化测试。
-- `npm run package` 将 Git 暂存区里的网页文件和许可声明输出到新的 `dist/`。打包前先暂存需要发布的更改，并移走已有的输出目录。压缩 `dist/` 中的 `atlas/` 和 `index.html` 即可得到安装包。
+```sh
+npm test
+npm run package
+```
 
-本项目由 Noblecraft R&D 发布，使用 [MIT 许可证](LICENSE)。随包组件的许可与署名见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+Zip the `atlas` folder and `index.html` inside `dist` together so both appear at the top level of the archive.
+
+Noblecraft Atlas is available under the [MIT license](LICENSE). See [Third-party notices](THIRD_PARTY.md) for the licenses of the bundled fonts, icons and libraries.
