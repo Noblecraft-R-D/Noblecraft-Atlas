@@ -1,6 +1,6 @@
 # Configuring Noblecraft Atlas
 
-[简体中文](configuration.zh-CN.md) / [Back to the README](../README.md) / [Configuration file](../atlas/config.js)
+[Simplified Chinese](configuration.zh-CN.md) / [Back to the README](../README.md) / [Configuration file](../atlas/config.js)
 
 Edit [atlas/config.js](../atlas/config.js) and refresh the map. Each example shows a section of the file. Replace only the corresponding settings. Visitors can read the full file, so keep passwords and keys out of it.
 
@@ -70,7 +70,7 @@ notes: {
 
 Leave `tour.groups` empty to include every named place in a set that's visible by default. This example limits the tour to the `harbor` and `trails` sets and gives visitors ten seconds at each stop.
 
-Use `world ID/place name` as the key in `notes`. Places with the same name in the same world share a description. Set `desc` to supply your own text or leave it blank to keep Dynmap’s description. `link` sets the destination of the **查看介绍** link.
+Use `world ID/place name` as the key in `notes`. Places with the same name in the same world share a description. Set `desc` to supply your own text or leave it blank to keep Dynmap’s description. `link` adds a link to a page with more information.
 
 `tour.zoom` sets the zoom level for a whole marker set. A place’s `tourZoom` overrides that setting. Here, the tour shows the Pier at zoom level 4 and other places in `harbor` at level 5. Atlas may zoom out one level on smaller screens, including phones in portrait orientation.
 
@@ -87,7 +87,7 @@ Set `world` to the world ID and list each stop in `stations` as `set ID/marker I
 
 Stops need a name and must belong to a set that's visible by default. Atlas skips duplicates and invalid entries. It hides the flight menu if the first stop is invalid or fewer than two valid stops remain.
 
-Open **图层** in that world, choose **Air Shuttle**, select a departure point and hover over a destination to preview the route. The number beside each destination is the straight-line horizontal distance in blocks. Leave `fare` blank to hide the one-way fare. Atlas displays routes and fares only. Your server handles travel and payments in the game.
+Open the layers menu in that world, choose **Air Shuttle**, select a departure point and hover over a destination to preview the route. The number beside each destination is the straight-line horizontal distance in blocks. Leave `fare` blank to hide the one-way fare. Atlas displays routes and fares only. Your server handles travel and payments in the game.
 
 ## Transit lines and linked stops
 
