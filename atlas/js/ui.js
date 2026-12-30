@@ -1,3 +1,4 @@
+import { msg } from './i18n.js'
 // 小工具：安全模板、图标、存储、复制、天色
 const RAW = Symbol()
 export const raw = s => ({ [RAW]: s })
@@ -72,8 +73,8 @@ export function slide(el) {
     const long = r - l - Math.max(w0, w) - 8, cut = Math.max(0, long); return { transform: `translateX(${right ? l + cut : l}px)`, width: r - l - cut + 'px' }
   }), { duration: ms })
 }
-export const num = n => Math.round(n).toLocaleString('en-US')
-export const heading = (a, b) => ['东', '东南', '南', '西南', '西', '西北', '北', '东北'][(Math.round(Math.atan2(b.z - a.z, b.x - a.x) / (Math.PI / 4)) + 8) % 8]
+export const num = msg.num
+export const heading = (a, b) => msg.directions[(Math.round(Math.atan2(b.z - a.z, b.x - a.x) / (Math.PI / 4)) + 8) % 8]
 
 // 天色：0 = 06:00，一天 24000 刻。游戏一分钟现实不到一秒，时刻只报到半小时，约 25 秒变一次
 const SKY = [[0, '#e9a26b', '#7fa9d8'], [1500, '#a9d2f2', '#4f93dc'], [10500, '#a9d2f2', '#4f93dc'], [12200, '#f0894f', '#5b6fae'], [13600, '#2b2f57', '#101531'], [22300, '#2b2f57', '#101531'], [24000, '#e9a26b', '#7fa9d8']]

@@ -119,7 +119,7 @@
  .aw-focus button{white-space:nowrap}
  .aw-chart:has(.aw-focus:not([hidden])) .aw-controls{display:none}
  .aw-focus [data-do=cancel]{padding:5px}
- .aw-items button span:after{content:" 格";font-size:11px}
+ .aw-items button span:after{content:attr(data-unit);font-size:11px}
  .aw-items button{padding-block:5px}
 }
 @media(max-width:360px){

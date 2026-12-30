@@ -1,3 +1,4 @@
+import { msg } from './i18n.js'
 import { html, set } from './ui.js'
 import { art } from './art.js'
 import { placeStyle } from './place-colors.js'
@@ -155,5 +156,5 @@ export function drawPrint(el, p, group, world, name, index, total, barHeight) {
       <h1>${p.label.split('_').map((part,i)=>i ? html`_<wbr>${part}` : part)}</h1>
       <div class="tour-xyz">${['x','y','z'].map(axis => html`<span>${axis.toUpperCase()} <b>${p[axis]}</b></span>`)}</div>
     </div>
-    <div class="tour-edition">随便逛逛 <b>${number(index + 1)}</b><i></i>${number(total)}</div>`)
+    <div class="tour-edition">${msg.tour} <b>${number(index + 1)}</b><i></i>${number(total)}</div>`)
 }

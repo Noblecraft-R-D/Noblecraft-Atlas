@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-scheme="plain" data-theme="light">
+<html lang="en" data-scheme="plain" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -24,30 +24,30 @@ try {
 </script>
 </head>
 <body data-sheet="peek">
-<main id="map" aria-label="地图"></main>
+<main id="map" data-i18n-label="map" aria-label="Map"></main>
 <div id="edge" hidden></div>
-<div id="near-float" class="near-switch glass solid" role="group" aria-label="附近视角" hidden></div>
+<div id="near-float" class="near-switch glass solid" role="group" data-i18n-label="nearView" aria-label="Nearby map view" hidden></div>
 
-<nav id="worlds" class="glass seg" aria-label="世界"></nav>
+<nav id="worlds" class="glass seg" data-i18n-label="worlds" aria-label="Worlds"></nav>
 
-<section id="panel" class="glass solid" aria-label="查找与信息">
-  <button id="grip" aria-label="展开或收起面板"></button>
+<section id="panel" class="glass solid" data-i18n-label="panel" aria-label="Search and details">
+  <button id="grip" data-i18n-label="togglePanel" aria-label="Expand or collapse the panel"></button>
   <div id="hat">
     <span class="word" lang="en">Atlas</span>
-    <b>卫星图</b>
+    <b data-i18n="mapTitle">Map</b>
   </div>
   <form id="search" role="search" autocomplete="off">
-    <label for="query" class="search-icon" aria-label="搜索地点、玩家或坐标"></label>
-    <input id="query" type="search" enterkeyhint="search" placeholder="搜索地点、玩家或坐标" aria-label="搜索地点、玩家或坐标" role="combobox" aria-expanded="false" aria-controls="body">
+    <label for="query" class="search-icon" data-i18n-label="search" aria-label="Search places, players or coordinates"></label>
+    <input id="query" type="search" enterkeyhint="search" placeholder="Search places, players or coordinates" data-i18n-label="search" aria-label="Search places, players or coordinates" role="combobox" aria-expanded="false" aria-controls="body">
     <kbd>/</kbd>
-    <button type="button" id="clear" data-act="clear" aria-label="清空搜索" hidden></button>
+    <button type="button" id="clear" data-act="clear" data-i18n-label="clear" aria-label="Clear search" hidden></button>
   </form>
   <header id="sign" hidden></header>
-  <div id="strip"><nav id="tabs" class="seg" role="tablist"></nav><button id="fold" data-act="fold" aria-label="收起或展开面板"></button></div>
+  <div id="strip"><nav id="tabs" class="seg" role="tablist"></nav><button id="fold" data-act="fold" data-i18n-label="togglePanel" aria-label="Expand or collapse the panel"></button></div>
   <div id="body"></div>
 </section>
 
-<section id="chat" class="glass solid" aria-label="聊天" hidden></section>
+<section id="chat" class="glass solid" data-i18n-label="chat" aria-label="Chat" hidden></section>
 <div id="sky" class="glass" role="img" hidden></div>
 <button id="tour-launch" class="glass solid" data-act="tour" type="button" hidden>
   <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true" fill="currentColor">
@@ -63,19 +63,19 @@ try {
     </g>
     <path class="glint" d="M28 0Q28.6 5.6 34 6Q28.6 6.4 28 12Q27.4 6.4 22 6Q27.4 5.6 28 0Z"/>
   </svg>
-  随便逛逛
+  <span data-i18n="tour">Take a tour</span>
 </button>
-<div id="tools" class="glass" role="toolbar" aria-label="工具"></div>
+<div id="tools" class="glass" role="toolbar" data-i18n-label="tools" aria-label="Tools"></div>
 <div id="pop" hidden><i class="skin glass solid"></i><div class="in"></div></div>
-<div id="angle" class="glass seg" role="group" aria-label="视角"></div>
-<div id="zoom" class="glass"><button data-act="zoom-in" aria-label="放大"></button><button data-act="zoom-out" aria-label="缩小"></button></div>
+<div id="angle" class="glass seg" role="group" data-i18n-label="view" aria-label="Map view"></div>
+<div id="zoom" class="glass"><button data-act="zoom-in" data-i18n-label="zoomIn" aria-label="Zoom in"></button><button data-act="zoom-out" data-i18n-label="zoomOut" aria-label="Zoom out"></button></div>
 <div id="status"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="bar" class="glass solid" hidden></div>
 <div id="ctx" class="glass solid" role="menu" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="fatal" class="glass solid" hidden></div>
-<noscript>需要启用 JavaScript 才能查看地图。</noscript>
+<noscript>Enable JavaScript to view the map.</noscript>
 <script src="vendor/leaflet.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>

@@ -273,11 +273,14 @@ button.row:active{transform:scale(.985)}
 .read small{position:absolute;left:calc(16px + var(--fold)*76px);top:calc((1 - var(--fold))*(var(--H) - 26px) + var(--fold)*13.5px);color:#fff;font-size:13px;line-height:17px;white-space:nowrap;opacity:max(1 - var(--fold)*4,var(--fold)*4 - 3)}
 .clock{position:absolute;left:calc(16px + var(--fold)*22px);top:calc((1 - var(--fold))*(var(--H) - 58px) + var(--fold)*6px);display:flex;font-size:27px;line-height:32px;font-weight:600;letter-spacing:-.01em;transform-origin:0 50%;transform:scale(calc(1 - var(--fold)*var(--less,.35)))}
 .clock u{text-decoration:none;margin:-1px 1px 0}
+/* Keep longer weather names readable as the panel folds. */
+:lang(en)#sky:not(.stale) .clock{top:calc((1 - var(--fold))*(var(--H) - 58px) - var(--fold)*3px)}
+:lang(en)#sky:not(.stale) .read small{left:calc(16px + var(--fold)*22px);top:calc((1 - var(--fold))*(var(--H) - 26px) + var(--fold)*22px);font-size:calc(13px - var(--fold)*1.5px)}
 .roll{height:32px;overflow:hidden;width:.58em;text-align:center}
 .roll i{display:block;font-style:normal;white-space:pre;transform:translateY(calc(var(--n,0)*-32px));transition:transform .45s var(--out)}
 #sky.stale{--hi:#59616b!important;--lo:#7a828c!important}
 .stale .air>*{opacity:0!important;animation:none!important}.stale .clock{display:none}.stale .read small{left:16px}
-.offline #status:before{content:"连接中断，正在重试";font-weight:600;color:#ffd97a}
+.offline #status:before{content:attr(data-offline);font-weight:600;color:#ffd97a}
 
 /* 弹层 */
 #ctx,#bar{position:fixed;transition:opacity .2s,transform .34s var(--out),display .2s allow-discrete}
@@ -391,7 +394,7 @@ dl{display:grid;grid-template-columns:56px 1fr;gap:4px 8px;margin:4px 6px;font-s
 :is(.who.open,.who:focus-within) .card{opacity:1;visibility:visible;transform:translate(-50%);transition-delay:0s}
 @media(hover:hover){.who:hover .card{opacity:1;visibility:visible;transform:translate(-50%);transition-delay:0s}}
 .who.open,.who:hover{z-index:99999!important}
-.card button{height:36px;margin-top:8px;border-radius:12px;background:var(--main);color:var(--on-main);font-weight:600}
+.card button{height:36px;margin-top:8px;padding-inline:12px;border-radius:12px;background:var(--main);color:var(--on-main);font-weight:600}
 
 @media(min-width:761px){#worlds{max-width:calc(100vw - var(--w) - 4*var(--pad) - 236px)}}
 @media(min-width:761px) and (max-width:900px){#worlds{max-width:calc(100vw - var(--w) - 4*var(--pad) - 130px)}}
@@ -417,6 +420,8 @@ dl{display:grid;grid-template-columns:56px 1fr;gap:4px 8px;margin:4px 6px;font-s
  :is(#tools,#tour-launch),.nosky :is(#tools,#tour-launch){top:calc(74px + env(safe-area-inset-top));right:12px;transform:none}
  #tour-launch{width:clamp(110px,calc(100vw - 208px),128px);height:44px;gap:5px;font-size:15px;border-radius:14px}
  #tour-launch svg{width:28px;height:28px}
+ :lang(en)#tour-launch{font-size:14px;white-space:nowrap}
+ :lang(en)#sky{--W:min(176px,calc(100vw - 148px))}
  #tools{margin-top:52px}
  #tools span{display:none}
  #pop{left:12px;right:70px;width:auto}

@@ -6,9 +6,7 @@ Noblecraft Atlas is the Dynmap front end we built for our Minecraft server. It u
 
 **[Open the live Noblecraft map ↗](http://sallos.cn:8123/)**
 
-![Port Iris with its place card open and markers for the market, jetty and lighthouse](docs/images/places-en.jpg)
-
-*The screenshots use a fictional world and player names, with avatars from [MCHeads](https://mc-heads.net/). The live map and current release use Simplified Chinese. The English labels are for this preview only.*
+![Port Iris with its place card open and markers for the market, jetty and lighthouse](docs/images/places-c57691fc-en.jpg)
 
 ## Places
 
@@ -16,13 +14,13 @@ Click a cube on the map to read about a place, copy its coordinates, share a lin
 
 The places list starts with the places closest to the center of the map. Once you open a place, **Nearby** measures distance from that place instead. It lists up to six other places within 3,000 blocks in the same world, nearest first. Only named markers in sets visible by default appear here.
 
-Zoom out to see the nearby places together or switch back to the close-up view.
+Select **Area** to see the nearby places together or **Local** to zoom back in.
 
 ## Players
 
 Open **Players** below the search box to see who’s online and which world each player is in. Click a name to follow that player as they move. Hover over their avatar on the map or click it to see their X, Y and Z coordinates. Drag the map or click **Stop** to stop following.
 
-![Seven players are online. Atlas is following MiraTide at the jetty, with coordinates shown above the player’s avatar.](docs/images/players-85c91dde-en.jpg)
+![Seven players are online. Atlas is following MiraTide at the jetty, with coordinates shown above the player’s avatar.](docs/images/players-21c8ecb3-en.jpg)
 
 MiraTide is less than 40 blocks from the jetty, so the list shows just the world and place name. Farther away, Atlas adds a direction and distance. Fern_07, for example, is 195 blocks south of Highkeep. When there’s no named place within 1,500 blocks, Atlas shows X and Z coordinates, as it does for NovaKite.
 
@@ -32,7 +30,7 @@ Players in worlds without a public map may still appear in the list, but Atlas c
 
 Start a tour on the right side of the map. Atlas visits places in random order, spending nine seconds at each by default. You can pause, skip to the next stop or end the tour to open the current place’s details.
 
-![A tour stop at Highkeep with a blue landmark poster beside the island castle](docs/images/tour-en.jpg)
+![A tour stop at Highkeep with a blue landmark poster beside the island castle](docs/images/tour-31befe87-en.jpg)
 
 You can [choose which marker sets to visit and adjust the zoom](docs/configuration.md#tours-and-place-descriptions) for individual stops. For example, show a whole town from above, then zoom in for a shop on one of its streets.
 
@@ -40,7 +38,7 @@ You can [choose which marker sets to visit and adjust the zoom](docs/configurati
 
 Choose a departure point to see every destination you can reach from it. In this example, nine routes leave Port Iris. The number beside each destination is the straight-line horizontal distance in blocks.
 
-![Flight routes from Port Iris in dark mode, with green routes to towns and orange routes to sights](docs/images/flights-en.jpg)
+![Flight routes from Port Iris in dark mode, with green routes to towns and orange routes to sights](docs/images/flights-3cf2c0ea-en.jpg)
 
 [Flight routes](docs/configuration.md#flight-routes) are off by default. Atlas displays routes and fares. Your server handles travel and payments in the game.
 
@@ -66,7 +64,9 @@ If you use a reverse proxy, serve `up/configuration`, `up/world/` and `tiles/` u
 
 ## Configuration
 
-Atlas uses your existing Dynmap marker sets without any changes to [atlas/config.js](atlas/config.js). By default, each set uses a pin icon and gets its color from its ID.
+Atlas opens in English by default. To use Simplified Chinese, change `language: 'en'` to `language: 'zh-CN'` in [atlas/config.js](atlas/config.js), save the file and refresh the map.
+
+Atlas picks up your Dynmap marker sets automatically. By default, each set uses a pin icon and gets its color from its ID.
 
 Port Iris in the first screenshot belongs to the `towns` marker set. To give that set a house icon in the list and a skyline on the place card, replace `groups: {},` with the following entry. Setting `order` to `1` puts towns first.
 

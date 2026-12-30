@@ -4,6 +4,16 @@
 
 Edit [atlas/config.js](../atlas/config.js) and refresh the map. Each example shows a section of the file. Replace only the corresponding settings. Visitors can read the full file, so keep passwords and keys out of it.
 
+## Interface language
+
+Atlas defaults to English. To switch to Simplified Chinese, change `language: 'en'` to `language: 'zh-CN'` and refresh the map. If your configuration predates this setting, add the following line just below `export default {`.
+
+```js
+language: 'zh-CN',
+```
+
+This setting applies to all visitors. An empty, missing or unsupported value falls back to English. World, map, marker set and place names come directly from Dynmap. Atlas also keeps your place descriptions, route titles and fares as written.
+
 ## Finding world, marker set and marker IDs
 
 Open the following paths relative to your Dynmap base URL.

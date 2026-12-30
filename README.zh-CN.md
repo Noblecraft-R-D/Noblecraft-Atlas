@@ -6,9 +6,7 @@ Noblecraft Atlas 是我们为 Noblecraft 编写的 Dynmap 网页前端，由 Nob
 
 **[打开 Noblecraft 服务器的卫星图 ↗](http://sallos.cn:8123/)**
 
-![鸢尾港的地点介绍，右侧为港口及附近的集市、码头和灯塔](docs/images/places-zh.jpg)
-
-*截图中的群岛及玩家名均为虚构，玩家头像取自 [MCHeads](https://mc-heads.net/)。安装后显示的是你服务器上的地图、地点和在线玩家。*
+![鸢尾港的地点介绍，右侧为港口及附近的集市、码头和灯塔](docs/images/places-07ada71a-zh.jpg)
 
 ## 地点
 
@@ -22,7 +20,7 @@ Noblecraft Atlas 是我们为 Noblecraft 编写的 Dynmap 网页前端，由 Nob
 
 单击搜索框下方的“玩家”，即可查看在线玩家及其所在的世界。单击玩家名，卫星图便会跟随该玩家移动。将鼠标移至地图上的玩家头像，或直接单击头像，可以查看该玩家的 X、Y、Z 坐标。拖动地图或单击下方的“停止”即可停止跟随。
 
-![玩家一栏中有 7 人在线，卫星图正跟随东码头的 MiraTide，头像上方显示了该玩家的坐标](docs/images/players-zh.jpg)
+![玩家一栏中有 7 人在线，卫星图正跟随东码头的 MiraTide，头像上方显示了该玩家的坐标](docs/images/players-8739b31c-zh.jpg)
 
 图中 MiraTide 距东码头不足 40 格，名字下方只显示“群岛，东码头”。离得远一些，卫星图还会标明方位和距离，譬如 Fern_07 在白石堡南侧 195 格处。若附近 1,500 格内没有可供参考的地点，则像 NovaKite 一样显示 X、Z 坐标。
 
@@ -32,7 +30,7 @@ Noblecraft Atlas 是我们为 Noblecraft 编写的 Dynmap 网页前端，由 Nob
 
 单击网页右侧的“随便逛逛”，卫星图会随机游览各个地点，默认在每处停留 9 秒。单击“停一下”可暂停游览，单击“就看这里”则结束游览并打开当前地点的介绍。
 
-![随便逛逛停在白石堡，左侧为地标类的海报，右侧为岛上的城堡](docs/images/tour-zh.jpg)
+![随便逛逛停在白石堡，左侧为地标类的海报，右侧为岛上的城堡](docs/images/tour-5be347f2-zh.jpg)
 
 游览时可以限定地点分类，也可以单独调整某一地点的缩放比例。譬如游览整座城镇时可以将地图缩小一些，游览城中的一家商店时则可将地图放大。详见[随便逛逛及地点介绍](docs/configuration.zh-CN.md#随便逛逛及地点介绍)。
 
@@ -40,7 +38,7 @@ Noblecraft Atlas 是我们为 Noblecraft 编写的 Dynmap 网页前端，由 Nob
 
 将同一世界中的几个地点设为站点后，选择出发站即可查看前往各站的航线。下图中从鸢尾港出发可以前往 9 个地点。站名右侧的数字为两站间的水平直线距离，单位为格。
 
-![深色模式下的群岛航线，绿色为城镇，橙色为名胜](docs/images/flights-zh.jpg)
+![深色模式下的群岛航线，绿色为城镇，橙色为名胜](docs/images/flights-f9bc5157-zh.jpg)
 
 [航线](docs/configuration.zh-CN.md#航线)默认关闭。卫星图只显示航线及票价，游戏内的传送和收费由服务器另行设置。
 
@@ -66,7 +64,9 @@ Noblecraft Atlas 是我们为 Noblecraft 编写的 Dynmap 网页前端，由 Nob
 
 ## 配置
 
-各项设置均在 [atlas/config.js](atlas/config.js) 中。使用 Dynmap 现有的图层无需修改此文件。默认情况下，各图层使用相同的图钉图标，颜色由图层 ID 决定。
+卫星图默认使用英文。如需使用简体中文，将 [atlas/config.js](atlas/config.js) 中的 `language: 'en'` 改为 `language: 'zh-CN'`，保存后刷新网页即可。
+
+使用 Dynmap 现有的图层无需另行设置。默认情况下，各图层使用相同的图钉图标，颜色由图层 ID 决定。
 
 以第一张图中的鸢尾港为例，其所在图层的 ID 为 `towns`。将配置文件中的 `groups: {},` 改为以下内容，该图层便会排在首位。地点列表中使用房屋图标，介绍页中则显示一组楼房。
 

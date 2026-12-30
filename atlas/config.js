@@ -1,27 +1,30 @@
-// 直接使用默认值即可。这里的内容会公开给浏览器，请勿填写密码或密钥。
+// This file is public. Never put passwords or API keys here.
 export default {
-  // 留空时使用 Dynmap 的网页标题、默认世界、视角与缩放。
+  // Interface language: 'en' (English) or 'zh-CN' (Simplified Chinese).
+  language: 'en',
+
+  // Leave blank to use Dynmap's title, default world, map and zoom.
   title: '',
   brand: '',
   start: { world: '', map: '', zoom: null },
 
-  // 留空时沿用服务器顺序。仅列需要优先显示的世界 ID。
+  // List only the world IDs you want first. Others keep their Dynmap order.
   worlds: [],
 
-  // 以 Dynmap 的图层 ID 为键。可选项见 README。未指定的图层会自动分配颜色。
+  // Use Dynmap marker set IDs as keys. Unlisted sets get automatic colors.
   groups: {},
   notes: {},
 
-  // groups 留空时从默认可见的命名地点中抽取。zoom 可按图层设置缩放。
+  // By default the tour visits named places in all initially visible sets.
   tour: { groups: [], seconds: 9, zoom: {} },
 
-  // 以下扩展默认关闭。需要时再填写世界 ID、标记 ID 或边界半径。
-  flights: { world: '', title: '航线', fare: '', stations: [] },
+  // Optional features. An empty flight title uses the interface language.
+  flights: { world: '', title: '', fare: '', stations: [] },
   transit: {
     overworld: '', nether: '', lineSets: [], stationSets: [],
     portalIcon: 'portal', pairs: {}, hub: null, snap: 24, scale: 8,
   },
   limits: {},
-  // 旧地图的可选相对路径，从 Dynmap 网页根目录算起。
+  // Optional path to the previous map, relative to the Dynmap web root.
   classic: '',
 }

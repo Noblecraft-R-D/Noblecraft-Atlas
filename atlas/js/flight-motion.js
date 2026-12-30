@@ -1,3 +1,4 @@
+import { msg } from './i18n.js'
 import {flightCube} from './flight-cube.js'
 export const looks={
  A:['破风','斜切标','破风飞带','折纸翼','CUT','var(--air-signal,#ff503c)'],
@@ -19,7 +20,7 @@ const marks={
  D:flash(0,0,.85,ink)+flash(9,-8,.27,ink)
 }
 // 站名本身承担视觉重心，左侧图形随字数伸缩外框，字面大小不变。
-export function label(k,name='出发站'){
+export function label(k,name=msg.from){
  const t=String(name).replace(/[<>&]/g,''),z=t.length*19+55
  const txt=(x,f)=>`<text x="${x}" y="28" font-size="19" font-weight="950" font-family="Microsoft YaHei, sans-serif" letter-spacing="0" stroke="${f}" stroke-width=".5" fill="${f}">${t}</text>`
  let s=''

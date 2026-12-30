@@ -9,3 +9,7 @@ Noblecraft Atlas is distributed under the MIT license. The following components 
 | [Lucide](https://github.com/lucide-icons/lucide) and [Feather](https://github.com/feathericons/feather) | UI icon paths in `js/ui.js` | See `vendor/lucide-LICENSE.txt` and `vendor/feather-LICENSE.txt` |
 
 The Leaflet stylesheet omits unused default marker image URLs. The JavaScript distribution omits the source map link. Dynmap, Minecraft, LiveAtlas, game worlds and server-generated data are not distributed in this package.
+
+## Documentation
+
+Player avatars in the README screenshots were provided by [MCHeads](https://mc-heads.net/).

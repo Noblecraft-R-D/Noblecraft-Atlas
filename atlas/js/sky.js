@@ -1,3 +1,4 @@
+import { msg } from './i18n.js'
 // 天气卡片：天色、日月、云、雨、雷和滚动时钟。结构只建一次，之后只改变量，动画交给 CSS
 import { html, set, sky } from './ui.js'
 const DIGITS = [...'01234567890'].join('\n')
@@ -27,11 +28,11 @@ export function weather(el) {
     if (!online || !c) {
       world = undefined
       el.className = 'glass stale'
-      text.textContent = online ? '正在同步' : '连接中断'
-      el.setAttribute('aria-label', online ? '正在同步天气和时间' : '连接中断，游戏时间不可用')
+      text.textContent = online ? msg.sync : msg.disconnected
+      el.setAttribute('aria-label', online ? msg.syncWeather : msg.weatherOffline)
       return
     }
-    const s = sky(c.ticks + (Date.now() - c.at) / 50), kind = c.thunder && c.storm ? '雷雨' : c.storm ? '雨' : '晴'
+    const s = sky(c.ticks + (Date.now() - c.at) / 50), kind = c.thunder && c.storm ? msg.thunder : c.storm ? msg.rain : msg.clearSky
     el.className = `glass ${s.isDay ? 'day' : 'night'}${c.storm ? ' wet' : ''}${c.thunder && c.storm ? ' thunder' : ''}`
     for (const [k, v] of [['--hi', s.high], ['--lo', s.low], ['--x', s.arc.toFixed(4)], ['--y', (1 - Math.sin(s.arc * Math.PI)).toFixed(4)]]) el.style.setProperty(k, v)
     const digits = s.clock.replace(':', '').split('')
@@ -46,7 +47,7 @@ export function weather(el) {
       void el.offsetWidth
       rolls.forEach(digit => { digit.style.transition = '' })
     } else digits.forEach((d, i) => roll(i, d))
-    const t = `游戏内时间 ${s.clock}，${kind}`
+    const t = msg.weather(s.clock, kind)
     if (el.getAttribute('aria-label') !== t) { text.textContent = kind; el.setAttribute('aria-label', t) }
   }
 }

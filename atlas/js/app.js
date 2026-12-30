@@ -15,7 +15,9 @@ import { sheet } from './sheet.js'
 import { weather } from './sky.js'
 import { WAYS, way, compass, cube, mapNode, listNode } from './block.js'
 import { art, listArt } from './art.js'
+import { msg, localizePage } from './i18n.js'
 
+localizePage(document)
 const L = window.L
 const S = {
   worlds: [], places: [], markers: new Map(), world: null, map: null, proj: null, tab: 'players', from: 'players', sel: null, line: null, cat: '', ready: false,
@@ -39,7 +41,7 @@ const OW = cfg.transit.overworld, NE = cfg.transit.nether, AIR = cfg.flights.wor
 // 仅始发站本身换装，保留原图层筛选和关联站点本来的分类。
 const flightOriginStyle = { model: 'flight', color: 'var(--air-signal)', card: 'var(--air-card)' }
 const placeGroup = p => p.id === flightOrigin?.key ? flightOriginStyle : group(p.set)
-const nameOf = p => p.label || p.group || '未命名地点'
+const nameOf = p => p.label || p.group || msg.unnamed
 const worldOf = n => S.worlds.find(w => w.name === n)
 const xyz = p => [p.x, p.y, p.z].map(Math.round).join(' ')
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -48,7 +50,7 @@ const named = world => S.places.filter(p => p.world === world && p.label && !p.h
 const nearest = (p, list) => (list || named(p.world)).reduce((b, q) => { const d = dist(p, q); return q !== p && (!b || d < b.d) ? { p: q, d } : b }, null)
 /** 长英文名在下划线处换行 */
 const soft = s => s.split('_').map((t, i) => i ? html`_<wbr>${t}` : t)
-const nearText = (p, list, none) => { const n = nearest(p, list); return n && n.d < 1500 ? `${n.p.label}${n.d < 40 ? '' : ` ${heading(n.p, p)}侧 ${num(n.d)} 格`}` : none ?? `X ${num(p.x)}，Z ${num(p.z)}` }
+const nearText = (p, list, none) => { const n = nearest(p, list); return n && n.d < 1500 ? (n.d < 40 ? n.p.label : msg.relative(n.p.label, heading(n.p, p), n.d)) : none ?? `X ${num(p.x)}${msg.separator}Z ${num(p.z)}` }
 const faceURL = n => `${BASE}tiles/faces/32x32/${encodeURIComponent(n)}.png`
 const face = (n, s = 28) => html`<img class="face" src="${faceURL(n)}" width="${s}" height="${s}" alt="" data-face>`
 const str = h => h[Object.getOwnPropertySymbols(h)[0]]
@@ -151,7 +153,7 @@ let waiting; function wait() { clearTimeout(waiting); waiting = setTimeout(() =>
 function keepTrail() {
   if (!S.world) return
   const g = cam.goal || { c: map.getCenter(), z: Math.round(map.getZoom()) }
-  S.trail.push({ w: S.world, m: S.map, ...g, sel: S.sel, area: S.area, line: S.line, tab: S.tab, from: S.from, cat: S.cat, q: $('#query').value, top: $('#body').scrollTop, open: S.open, sheet: shelf.at, name: query() ? '搜索结果' : S.sel ? nameOf(S.sel) : S.line ? S.line + '线' : S.aim ? '坐标' : S.tab === 'players' ? '玩家' : '列表', aim: S.aim })
+  S.trail.push({ w: S.world, m: S.map, ...g, sel: S.sel, area: S.area, line: S.line, tab: S.tab, from: S.from, cat: S.cat, q: $('#query').value, top: $('#body').scrollTop, open: S.open, sheet: shelf.at, name: query() ? msg.results : S.sel ? nameOf(S.sel) : S.line ? msg.lineName(S.line) : S.aim ? msg.coordinates : S.tab === 'players' ? msg.players : msg.list, aim: S.aim })
   if (S.trail.length > 30) S.trail.shift()
 }
 async function goBack() {
@@ -398,7 +400,7 @@ function drawPlayers() {
     k.seen = now
     const el = k.m.getElement(), on = S.follow === p.account
     el?.classList.toggle('sel', on); el?.classList.toggle('open', S.who === p.account); el?.classList.toggle('old', !S.online)
-    const card = el?.querySelector('.card'); if (card) set(card, html`<b>${p.name}</b><small>${nearText(p)}</small><small>X ${num(p.x)}　Y ${num(p.y)}　Z ${num(p.z)}</small><button data-act="follow" data-who="${p.account}">${on ? '停止跟随' : '跟随'}</button>`)
+    const card = el?.querySelector('.card'); if (card) set(card, html`<b>${p.name}</b><small>${nearText(p)}</small><small>X ${num(p.x)}　Y ${num(p.y)}　Z ${num(p.z)}</small><button data-act="follow" data-who="${p.account}">${on ? msg.stopFollowing : msg.follow}</button>`)
   }
   ticking ||= requestAnimationFrame(tick)
 }
@@ -413,10 +415,10 @@ function tick(now) {
   if (more && !document.hidden) ticking = requestAnimationFrame(tick)
 }
 // Dynmap 也会为未提供地图的世界返回占位符，不能据此推断玩家的隐私设置。
-const unavailableLocation = '暂时无法定位'
+const unavailableLocation = msg.unavailable
 function follow(account) {
   const p = S.players.find(p => p.account === account)
-  if (S.follow !== account && !p?.world) return toast(p ? `${unavailableLocation}，玩家所在的世界可能没有卫星图` : '该玩家已离线')
+  if (S.follow !== account && !p?.world) return toast(p ? msg.noLocation : msg.left)
   S.follow = S.follow === account ? null : account; S.who = null
   cam.pin = S.follow ? middle : null
   if (S.follow) { drop(); visit(p, Math.max(5, Math.round(map.getZoom()))); if (mobile()) shelf.set('peek') }
@@ -450,12 +452,16 @@ function openLine(name, { move = true } = {}) {
 function lineView() {
   const hub = transitHub(), far = hub && reach(net, hub.id)
   const list = [...net.stops.values()].filter(s => s.line.label === S.line && s.st !== hub).map(s => ({ p: S.places.find(p => p.id === s.st.id), d: far?.get(s.st.id) })).filter(s => s.p).sort((a, b) => a.d - b.d)
-  return html`${whoLine(S.line)}<p class="hint">${hub ? `从${hub.label}出发，由近到远` : '沿线站点'}</p><div class="stops" style="--w:${WAYS[S.line] || '#c9b3a4'}">${list.map(({ p, d }) => row(p, Number.isFinite(d) ? num(d) + ' 格' : '', twinOf(p) ? worldOf(OW)?.title + '有对应地点' : p.group))}</div>`
+  return html`${whoLine(S.line)}<p class="hint">${hub ? msg.byHub(hub.label) : msg.stops}</p><div class="stops" style="--w:${WAYS[S.line] || '#c9b3a4'}">${list.map(({ p, d }) => row(p, Number.isFinite(d) ? msg.blocks(d) : '', twinOf(p) ? msg.linked(worldOf(OW)?.title) : p.group))}</div>`
 }
 
 /* ───────── 面板 ───────── */
-const TABS = [['players', '玩家'], ['places', '地点']]
-const badge = l => html`<i class="line" style="--l:${WAYS[l.label] || l.color}">${l.label || '线'}</i>`
+const TABS = [['players', msg.players], ['places', msg.places]]
+const badge = l => {
+  const name = l.label || msg.line
+  const chars = Array.from(name)
+  return html`<i class="line" style="--l:${WAYS[l.label] || l.color}" title="${name}">${chars.length > 2 ? chars[0] : name}</i>`
+}
 /** 每一类地点有自己的插画。线路页里站点串在线上，用菱形 */
 const kind = p => placeGroup(p).model || 'sight'
 // 筛选与图层使用同一套地点符号，去掉列表中的方形底板。
@@ -463,7 +469,7 @@ const categoryIcon = g => g ? html`<span class="cat-icon" style="${placeStyle(g)
 const glyph = p => html`<i class="glyph">${S.line && p.world === NE ? listNode(WAYS[lineOf(p)?.label] || '#c9b3a4') : html`<u class="tile" style="${placeStyle(placeGroup(p))}">${listArt(kind(p))}</u>`}</i>`
 const wayOf = p => way(p, lineOf(p)?.label)
 const wayColor = (p, fallback) => !wayOf(p) ? 'transparent' : WAYS[wayOf(p)?.k] || fallback
-const far = (p, s) => { const w = wayOf(p); return !w ? '' : html`<div class="far">${compass(w.k, s)}${w.k ? html`<strong>${w.k}</strong><b>${w.d}</b><small>格</small>` : html`<small>线路起点</small>`}</div>` }
+const far = (p, s) => { const w = wayOf(p); return !w ? '' : html`<div class="far">${compass(w.k, s)}${w.k ? html`<strong>${w.k}</strong><b>${w.d}</b><small>${msg.blockUnit(w.d)}</small>` : html`<small>${msg.lineStart}</small>`}</div>` }
 const row = (p, side, sub, i) => html`<button class="row ${i !== undefined && i === S.cur ? 'cur' : ''}" data-act="place" data-id="${p.id}"${i !== undefined ? html` role="option" id="r${i}"` : ''}>${glyph(p)}<span><b>${nameOf(p)}</b><small>${sub ?? p.group}</small></span><em>${side}</em></button>`
 /** 目标在屏幕上的方向，箭头照着画面指 */
 const bearing = (a, b) => { const p = map.project(ll(a), 5), q = map.project(ll(b), 5); return html`<i class="way" style="rotate:${Math.atan2(q.y - p.y, q.x - p.x).toFixed(2)}rad">${icon('arrow', 13)}</i>` }
@@ -476,10 +482,10 @@ function drawSign() {
   const el = $('#sign'), q = query(), p = !q && S.tab === 'places' ? S.sel : null, line = !q && S.tab === 'places' && !p && S.line, last = S.trail.at(-1)
   document.body.classList.toggle('detail', !!(p || line)); el.hidden = !(p || line)
   if (el.hidden) return
-  const nav = html`<div class="nav ">${last ? html`<button data-act="back">${icon('back', 18)}<span>${last.name}</span></button>` : ''}<b class="mini" aria-hidden="true">${line ? line + '线' : nameOf(p)}</b><button data-act="unselect" aria-label="关闭详情">${icon('x', 18)}</button></div>`
+  const nav = html`<div class="nav ">${last ? html`<button data-act="back">${icon('back', 18)}<span>${last.name}</span></button>` : ''}<b class="mini" aria-hidden="true">${line ? msg.lineName(line) : nameOf(p)}</b><button data-act="unselect" aria-label="${msg.closeDetails}">${icon('x', 18)}</button></div>`
   set(el, nav)
 }
-function whoLine(line) { const c = [...net.stops.values()].filter(s => s.line.label === line), l = c[0]?.line || { label: line, color: '#888' }; return html`<div id="who" class="route" style="--w:${WAYS[line] || l.color}"><div><h1>${line}线</h1><p>${worldOf(NE)?.title} · 交通线</p><div class="far">${compass(line, 52)}<b>${c.length}</b><small>站</small></div></div></div>` }
+function whoLine(line) { const c = [...net.stops.values()].filter(s => s.line.label === line), l = c[0]?.line || { label: line, color: '#888' }; return html`<div id="who" class="route" style="--w:${WAYS[line] || l.color}"><div><h1>${msg.lineName(line)}</h1><p>${worldOf(NE)?.title} · ${msg.transit}</p><div class="far">${compass(line, 52)}<b>${c.length}</b><small>${msg.stopUnit(c.length)}</small></div></div></div>` }
 const whoPlace = p => html`<div id="who" class="${wayOf(p) ? '' : 'overworld'}" style="${placeStyle(placeGroup(p))};--w:${wayColor(p, 'var(--cream)')}"><i class="glyph">${art(kind(p))}</i><div class="${nameOf(p).length > 9 ? 'long' : ''}"><h1>${soft(nameOf(p))}</h1><p>${worldOf(p.world)?.title} · ${p.group}</p>${far(p, 52)}</div></div>`
 function drawTabs() {
   seg($('#tabs'), TABS.map(([k, t]) => ({ k, t, act: 'tab', role: 'tab', n: k === 'players' ? S.players.length : 0 })), S.tab)
@@ -540,40 +546,40 @@ function render({ keep = false, dir = 0, fadeDetail = false, h = 0 } = {}) {
   }
 }
 /** 以附近的另一处命名地点区分同名结果 */
-const by = (p, towns) => { const n = nearest(p, towns); return n && n.d < 1500 ? html` · <strong>${n.p.label}</strong>${n.d < 40 ? '' : ` ${heading(n.p, p)}侧 ${num(n.d)} 格`}` : '' }
-const skeleton = () => html`<div class="bones" aria-label="正在载入">${Array.from({ length: 6 }, (_, i) => html`<div class="row"><i class="glyph"></i><span><b style="width:${[46, 62, 38, 54, 70, 42][i]}%"></b><small style="width:${[30, 24, 36, 28, 22, 34][i]}%"></small></span></div>`)}</div>`
+const by = (p, towns) => { const n = nearest(p, towns); return n && n.d < 1500 ? html` · <strong>${n.p.label}</strong>${n.d < 40 ? '' : ' · ' + msg.offset(heading(n.p, p), n.d)}` : '' }
+const skeleton = () => html`<div class="bones" aria-label="${msg.loading}">${Array.from({ length: 6 }, (_, i) => html`<div class="row"><i class="glyph"></i><span><b style="width:${[46, 62, 38, 54, 70, 42][i]}%"></b><small style="width:${[30, 24, 36, 28, 22, 34][i]}%"></small></span></div>`)}</div>`
 function results(q) {
   const m = /^(-?\d+)(?:[\s,，]+(-?\d+))?[\s,，]+(-?\d+)$/.exec(q), low = q.toLowerCase(), out = []
   let i = 0
-  if (m) { const p = { x: +m[1], z: +m[3], y: m[2] ? +m[2] : ground() }; out.push(html`<button class="row ${i === S.cur ? 'cur' : ''}" data-act="coord" data-x="${p.x}" data-y="${p.y}" data-z="${p.z}"${m[2] ? raw(' data-exact="1"') : ''} role="option" id="r${i++}"><i class="glyph">${icon('target', 17)}</i><span><b>X ${p.x}　Z ${p.z}</b><small>${S.world.title}，${nearText({ ...p, world: S.world.name })}</small></span><em>前往</em></button>`) }
+  if (m) { const p = { x: +m[1], z: +m[3], y: m[2] ? +m[2] : ground() }; out.push(html`<button class="row ${i === S.cur ? 'cur' : ''}" data-act="coord" data-x="${p.x}" data-y="${p.y}" data-z="${p.z}"${m[2] ? raw(' data-exact="1"') : ''} role="option" id="r${i++}"><i class="glyph">${icon('target', 17)}</i><span><b>X ${p.x}　Z ${p.z}</b><small>${S.world.title}${msg.separator}${nearText({ ...p, world: S.world.name })}</small></span><em>${msg.go}</em></button>`) }
   const who = S.players.filter(p => p.name.toLowerCase().includes(low))
-  if (who.length) out.push(html`<h2>在线玩家</h2>`, who.map(p => playerRow(p, i++)))
-  const fit = p => { const n = nameOf(p).toLowerCase(); return n === low ? 0 : n.startsWith(low) ? 1 : n.includes(low) ? 2 : p.group.includes(q) ? 3 : 9 }
+  if (who.length) out.push(html`<h2>${msg.onlinePlayers}</h2>`, who.map(p => playerRow(p, i++)))
+  const fit = p => { const n = nameOf(p).toLowerCase(); return n === low ? 0 : n.startsWith(low) ? 1 : n.includes(low) ? 2 : p.group.toLowerCase().includes(low) ? 3 : 9 }
   const hit = S.places.filter(visible).map(p => ({ p, f: fit(p) })).filter(h => h.f < 9), best = w => Math.min(...hit.filter(h => h.p.world === w).map(h => h.f))
   const worlds = [...new Set(hit.map(h => h.p.world))].sort((a, b) => best(a) - best(b) || (b === S.world.name) - (a === S.world.name))
   for (const w of worlds) {
     const towns = named(w)
-    out.push(html`<h2>${worldOf(w)?.title}</h2>`, hit.filter(h => h.p.world === w).sort((a, b) => a.f - b.f).slice(0, 40).map(({ p }) => row(p, `${p.x}, ${p.z}`, html`${p.group}${lineOf(p) ? ` · ${lineOf(p).label}线` : by(p, towns)}`, i++)))
+    out.push(html`<h2>${worldOf(w)?.title}</h2>`, hit.filter(h => h.p.world === w).sort((a, b) => a.f - b.f).slice(0, 40).map(({ p }) => row(p, `${p.x}, ${p.z}`, html`${p.group}${lineOf(p) ? ` · ${msg.lineName(lineOf(p).label)}` : by(p, towns)}`, i++)))
   }
   S.hits = i
-  return html`<i id="cur"></i>${out}${!i ? html`<p class="empty">没有找到“${q}”。<br>可以检查图层是否开启，或输入坐标，例如 100 -200。</p>` : ''}`
+  return html`<i id="cur"></i>${out}${!i ? html`<p class="empty">${msg.noResults(q)}<br>${msg.noResultsHint}</p>` : ''}`
 }
 function catalog() {
   const all = S.places.filter(p => p.world === S.world.name && visible(p))
   const cats = [...new Map(all.map(p => [p.set, p.group]))]
   cats.sort(([a], [b]) => orderOf(a) - orderOf(b))
   const own = cats.some(c => c[0] === S.cat)
-  if (S.cat && !['收藏', '最近'].includes(S.cat) && !own) S.cat = ''
+  if (S.cat && !['@saved', '@recent'].includes(S.cat) && !own) S.cat = ''
   const c = here(), pickIds = ids => ids.map(id => S.places.find(p => p.id === id)).filter(Boolean)
-  const list = S.cat === '收藏' ? pickIds([...S.fav]) : S.cat === '最近' ? pickIds(S.recent) : all.filter(p => !S.cat || p.set === S.cat)
-  if (S.cat !== '最近') list.sort((a, b) => (b.world === S.world.name) - (a.world === S.world.name) || dist(a, c) - dist(b, c))
+  const list = S.cat === '@saved' ? pickIds([...S.fav]) : S.cat === '@recent' ? pickIds(S.recent) : all.filter(p => !S.cat || p.set === S.cat)
+  if (S.cat !== '@recent') list.sort((a, b) => (b.world === S.world.name) - (a.world === S.world.name) || dist(a, c) - dist(b, c))
   const chip = (k, t, g) => html`<button data-act="cat" data-cat="${k}" aria-pressed="${String(S.cat === k)}">${categoryIcon(g)}${t}</button>`
   const lines = S.world.name === NE && net && !S.cat ? [...new Map([...net.stops.values()].map(s => [s.line.label, s.line])).values()] : []
-  return html`<div class="chips categories">${chip('', `全部 ${all.length}`)}${cats.map(([k, t]) => chip(k, t, group(k)))}${S.recent.length ? chip('最近', '最近看过') : ''}${chip('收藏', '收藏')}</div>
+  return html`<div class="chips categories">${chip('', `${msg.all} ${num(all.length)}`)}${cats.map(([k, t]) => chip(k, t, group(k)))}${S.recent.length ? chip('@recent', msg.recent) : ''}${chip('@saved', msg.favorites)}</div>
     ${S.world.name === AIR && (!S.cat || flightStops.some(s => s.set === S.cat)) ? flightEntry() : ''}
-    ${lines.length ? html`<h2>线路</h2><div class="lines">${lines.map(l => html`<button data-act="line" data-line="${l.label}">${badge(l)}${l.label}线</button>`)}</div>` : ''}
-    ${list.length ? html`<p class="hint">${S.cat === '最近' ? '最近看过的地点' : '从画面中心由近到远'}</p>${list.map(p => row(p, p.world === S.world.name ? num(dist(p, c)) + ' 格' : worldOf(p.world)?.title))}`
-    : html`<p class="empty">${S.cat === '收藏' ? '还没有收藏。打开任意地点，点“收藏”就会出现在这里。' : S.failed ? html`地点没有加载出来。<br><button class="main" data-act="reload">重试</button>` : `${S.world.title}还没有公开标记的地点。`}</p>`}`
+    ${lines.length ? html`<h2>${msg.lines}</h2><div class="lines">${lines.map(l => html`<button data-act="line" data-line="${l.label}">${badge(l)}${msg.lineName(l.label)}</button>`)}</div>` : ''}
+    ${list.length ? html`<p class="hint">${S.cat === '@recent' ? msg.recentPlaces : msg.byDistance}</p>${list.map(p => row(p, p.world === S.world.name ? msg.blocks(dist(p, c)) : worldOf(p.world)?.title))}`
+    : html`<p class="empty">${S.cat === '@saved' ? msg.noFavorites : S.failed ? html`${msg.placesFailed}<br><button class="main" data-act="reload">${msg.retry}</button>` : msg.emptyWorld(S.world.title)}</p>`}`
 }
 const NEARBY_PLACE_RADIUS = 3000
 const CLOSE_ZOOM = 4
@@ -583,8 +589,8 @@ const nearbyPlaces = p => named(p.world)
   .filter(({ d }) => d <= NEARBY_PLACE_RADIUS)
   .sort((a, b) => a.d - b.d)
   .slice(0, 6)
-const nearButtons = p => html`<button data-act="near-view" data-k="close" aria-pressed="${String(S.area !== p.id)}">近景</button>
-  <button data-act="near-view" data-k="area" aria-pressed="${String(S.area === p.id)}">周边</button>`
+const nearButtons = p => html`<button data-act="near-view" data-k="close" aria-pressed="${String(S.area !== p.id)}">${msg.local}</button>
+  <button data-act="near-view" data-k="area" aria-pressed="${String(S.area === p.id)}">${msg.area}</button>`
 function showNearby(wide) {
   const p = S.sel
   if (!p || p.world !== S.world?.name || S.tour || !$('#near-list')) return
@@ -601,13 +607,13 @@ function detail(p) {
   const flight = flightEntry(p, true)
   const note = cfg.notes[`${p.world}/${p.label}`] || {}, desc = note.desc || p.desc, href = /^(https?:\/\/|\.{0,2}\/)/.test(note.link || '') && note.link
   const twin = twinOf(p), l = lineOf(p), near = nearbyPlaces(p), fav = S.fav.has(p.id)
-  return html`${whoPlace(p)}<button class="coords" data-act="copy" aria-label="复制坐标"><span>X<b>${p.x}</b></span><span>Y<b>${p.y}</b></span><span>Z<b>${p.z}</b></span><i class="swapper">${icon('copy', 18)}${icon('check', 18)}</i></button>
-    ${desc ? html`<p class="desc">${desc}</p>` : ''}${href ? html`<p class="desc"><a href="${href}" target="_blank" rel="noopener">查看介绍</a></p>` : ''}
-    <div class="acts"><button data-act="share"><i class="swapper">${icon('link')}${icon('check')}</i>链接</button><button data-act="fav" aria-pressed="${String(fav)}">${icon('star')}<span>${fav ? '已收藏' : '收藏'}</span></button></div>
-    ${twin || l || flight ? html`<div class="links">${twin ? html`<button class="row" data-act="place" data-id="${twin.id}">${glyph(twin)}<span><small>${'对应地点 · ' + worldOf(twin.world)?.title}</small><b>${twin.label}</b></span>${lineOf(twin) ? badge(lineOf(twin)) : ''}${icon('next', 16)}</button>` : ''}${l ? html`<button class="row" data-act="line" data-line="${l.label}">${badge(l)}<span><small>所在线路</small><b>${l.label}线</b></span>${icon('next', 16)}</button>` : ''}${flight}</div>` : ''}
-    ${near.length ? html`<div class="near-head"><h2>附近</h2>
-      <div class="near-switch" role="group" aria-label="附近视角">${nearButtons(p)}</div></div>
-      <div id="near-list">${near.map(({ q, d }) => row(q, html`${bearing(p, q)}${num(d)} 格`, `${q.group} · ${heading(p, q)}`))}</div>` : ''}`
+  return html`${whoPlace(p)}<button class="coords" data-act="copy" aria-label="${msg.copyCoords}"><span>X<b>${p.x}</b></span><span>Y<b>${p.y}</b></span><span>Z<b>${p.z}</b></span><i class="swapper">${icon('copy', 18)}${icon('check', 18)}</i></button>
+    ${desc ? html`<p class="desc">${desc}</p>` : ''}${href ? html`<p class="desc"><a href="${href}" target="_blank" rel="noopener">${msg.about}</a></p>` : ''}
+    <div class="acts"><button data-act="share"><i class="swapper">${icon('link')}${icon('check')}</i>${msg.link}</button><button data-act="fav" aria-pressed="${String(fav)}">${icon('star')}<span>${fav ? msg.saved : msg.save}</span></button></div>
+    ${twin || l || flight ? html`<div class="links">${twin ? html`<button class="row" data-act="place" data-id="${twin.id}">${glyph(twin)}<span><small>${msg.counterpart + ' · ' + worldOf(twin.world)?.title}</small><b>${twin.label}</b></span>${lineOf(twin) ? badge(lineOf(twin)) : ''}${icon('next', 16)}</button>` : ''}${l ? html`<button class="row" data-act="line" data-line="${l.label}">${badge(l)}<span><small>${msg.onLine}</small><b>${msg.lineName(l.label)}</b></span>${icon('next', 16)}</button>` : ''}${flight}</div>` : ''}
+    ${near.length ? html`<div class="near-head"><h2>${msg.nearby}</h2>
+      <div class="near-switch" role="group" aria-label="${msg.nearView}">${nearButtons(p)}</div></div>
+      <div id="near-list">${near.map(({ q, d }) => row(q, html`${bearing(p, q)}${msg.blocks(d)}`, `${q.group} · ${heading(p, q)}`))}</div>` : ''}`
 }
 function twinOf(p) {
   if (!exits) return null
@@ -616,17 +622,17 @@ function twinOf(p) {
   for (const [id, e] of exits) if (e.named === p.label && e.x === p.x && e.z === p.z) return S.places.find(q => q.id === id)
   return null
 }
-const playerRow = (p, i) => html`<button class="row ${S.follow === p.account ? 'on' : ''} ${i !== undefined && i === S.cur ? 'cur' : ''}" data-act="follow" aria-description="${S.follow === p.account ? '停止跟随' : p.world ? '跟随玩家' : unavailableLocation}" data-who="${p.account}"${i !== undefined ? html` role="option" id="r${i}"` : ''}>${face(p.account, 40)}<span><b>${p.name}</b><small>${p.world ? `${worldOf(p.world)?.title ?? p.world}，${nearText(p)}` : unavailableLocation}</small></span>${S.follow === p.account ? html`<em>跟随中</em>` : ''}</button>`
-const players = () => html`${S.players.length ? S.players.map(p => playerRow(p)) : html`<div class="none"><span>现在没有玩家在线</span>${S.places.some(inTour) ? html`<button data-act="tour">随便逛逛</button>` : ""}</div>`}`
-const chatRows = () => S.chat.length ? S.chat.map(m => html`<div class="msg">${m.account ? face(m.account, 24) : html`<i class="web">网</i>`}<p><b>${m.playerName ? plain(m.playerName) : m.account || '网页访客'}</b><time>${new Date(m.timestamp).toTimeString().slice(0, 5)}</time><br>${plain(m.message)}</p></div>`) : html`<p class="empty">还没有新消息。</p>`
+const playerRow = (p, i) => html`<button class="row ${S.follow === p.account ? 'on' : ''} ${i !== undefined && i === S.cur ? 'cur' : ''}" data-act="follow" aria-description="${S.follow === p.account ? msg.stopFollowing : p.world ? msg.followPlayer : unavailableLocation}" data-who="${p.account}"${i !== undefined ? html` role="option" id="r${i}"` : ''}>${face(p.account, 40)}<span><b>${p.name}</b><small>${p.world ? `${worldOf(p.world)?.title ?? p.world}${msg.separator}${nearText(p)}` : unavailableLocation}</small></span>${S.follow === p.account ? html`<em>${msg.following}</em>` : ''}</button>`
+const players = () => html`${S.players.length ? S.players.map(p => playerRow(p)) : html`<div class="none"><span>${msg.noPlayers}</span>${S.places.some(inTour) ? html`<button data-act="tour">${msg.tour}</button>` : ""}</div>`}`
+const chatRows = () => S.chat.length ? S.chat.map(m => html`<div class="msg">${m.account ? face(m.account, 24) : html`<i class="web">${msg.web}</i>`}<p><b>${m.playerName ? plain(m.playerName) : m.account || msg.guest}</b><time>${new Date(m.timestamp).toTimeString().slice(0, 5)}</time><br>${plain(m.message)}</p></div>`) : html`<p class="empty">${msg.emptyChat}</p>`
 /* 聊天：左下角，和 LiveAtlas 的位置一致。收起时按钮上显示最新一条 */
 function drawChat() {
   const el = $('#chat'), last = S.chat.at(-1), can = S.server.allowwebchat && !S.server['webchat-requires-login']
   el.hidden = !S.server.allowchat; el.classList.toggle('open', S.talking); document.body.classList.toggle('talking', S.talking && !el.hidden)
-  if (!el.firstChild) set(el, html`<button id="chat-tab" data-act="chat" aria-controls="talk">${icon('chat', 20)}<span></span><sup hidden></sup>${icon('chev', 18)}</button><div id="talk" role="log"></div>${can ? html`<form id="say"><input id="line" autocomplete="off" enterkeyhint="send" maxlength="${S.server.chatlengthlimit || 256}" placeholder="发送至服务器" aria-label="聊天内容"><button class="main">发送</button></form>` : ''}`)
+  if (!el.firstChild) set(el, html`<button id="chat-tab" data-act="chat" aria-controls="talk">${icon('chat', 20)}<span></span><sup hidden></sup>${icon('chev', 18)}</button><div id="talk" role="log"></div>${can ? html`<form id="say"><input id="line" autocomplete="off" enterkeyhint="send" maxlength="${S.server.chatlengthlimit || 256}" placeholder="${msg.sendTo}" aria-label="${msg.message}"><button class="main">${msg.send}</button></form>` : ''}`)
   const b = $('#chat-tab'), n = b.querySelector('sup'), box = $('#talk'), stick = box.scrollHeight - box.scrollTop - box.clientHeight < 40
-  b.setAttribute('aria-expanded', S.talking); b.setAttribute('aria-label', S.unread ? `聊天，${S.unread} 条未读` : '聊天')
-  b.querySelector('span').textContent = !S.talking && S.unread && last ? `${last.playerName ? plain(last.playerName) : last.account || '网页访客'}：${plain(last.message)}` : '聊天'
+  b.setAttribute('aria-expanded', S.talking); b.setAttribute('aria-label', S.unread ? msg.unread(S.unread) : msg.chat)
+  b.querySelector('span').textContent = !S.talking && S.unread && last ? `${last.playerName ? plain(last.playerName) : last.account || msg.guest}${msg.colon}${plain(last.message)}` : msg.chat
   n.hidden = !S.unread; n.textContent = S.unread > 99 ? '99+' : S.unread
   set(box, chatRows()); if (stick) box.scrollTop = 1e6
 }
@@ -697,7 +703,7 @@ function drawChrome() {
   drawTools(); drawSky(); drawStatus()
 }
 function drawTools() {
-  const el = $('#tools'), t = [['layers', 'layers', '图层', S.pop === 'layers'], ['more', 'more', '更多', S.pop === 'more']]
+  const el = $('#tools'), t = [['layers', 'layers', msg.layers, S.pop === 'layers'], ['more', 'more', msg.more, S.pop === 'more']]
   $('#tour-launch').hidden = S.ready && !S.places.some(inTour)
   if (!el.firstChild) set(el, t.map(([a, i, n]) => html`<button data-act="${a}" aria-label="${n}">${icon(i, 21)}<span>${n}</span></button>`))
   t.forEach(([a, , , on]) => el.querySelector(`[data-act=${a}]`).setAttribute('aria-pressed', String(!!on)))
@@ -718,7 +724,7 @@ let cursor = null
 function drawStatus() {
   const p = cursor || (S.proj && here()); if (!p) return
   const x = Math.floor(p.x), z = Math.floor(p.z)
-  set($('#status'), html`<b>${S.map.inclination === 90 ? '' : '约 '}X ${x}　Z ${z}</b><i class="spin" title="正在载入地图"></i>`)
+  set($('#status'), html`<b>${S.map.inclination === 90 ? '' : msg.approx}X ${x}　Z ${z}</b><i class="spin" title="${msg.loadingMap}"></i>`)
 }
 const sw = (a, on, t, s, d = '') => html`<button class="switch" data-act="${a}" data-key="${d}" aria-pressed="${String(!!on)}">${a === 'layer' ? categoryIcon(group(d)) : ''}<span><b>${t}</b>${s ? html`<small>${s}</small>` : ''}</span><i></i></button>`
 /** 菜单的高低跟着按钮走，但不越出屏幕，手机上也不压住底部面板 */
@@ -758,13 +764,13 @@ function drawPop(el, sw) {
   const chips = (act, now, list) => html`<div class="chips">${list.map(([k, t]) => html`<button data-act="${act}" data-to="${k}" aria-pressed="${String(now === k)}">${t}</button>`)}</div>`
   if (S.pop === 'layers') {
     const g = new Map(); for (const s of S.markers.get(S.world.name)?.sets || []) if (s.count) g.set(s.id, s)
-    set(el, html`<h2>${S.world.title}的图层</h2>${[...g.values()].sort((a,b) => orderOf(a.id) - orderOf(b.id)).map(s => sw('layer', s.hidden ? S.on.has(s.id) : !S.off.has(s.id), s.group, '', s.id))}
-      <h2>叠加</h2>${sw('players', S.showPlayers, '在线玩家')}${sw('labels', S.labels, '地点名称')}${S.world.name===AIR?flightEntry(S.sel)||flightEntry():''}`)
+    set(el, html`<h2>${msg.worldLayers(S.world.title)}</h2>${[...g.values()].sort((a,b) => orderOf(a.id) - orderOf(b.id)).map(s => sw('layer', s.hidden ? S.on.has(s.id) : !S.off.has(s.id), s.group, '', s.id))}
+      <h2>${msg.overlays}</h2>${sw('players', S.showPlayers, msg.onlinePlayers)}${sw('labels', S.labels, msg.labels)}${S.world.name===AIR?flightEntry(S.sel)||flightEntry():''}`)
   } else if (S.pop === 'more') {
-    set(el, html`<h2>外观</h2>${chips('theme', document.documentElement.dataset.theme || '', [['', '跟随系统'], ['light', '浅色'], ['dark', '深色']])}
-      <h2>画面效果</h2>${chips('fx', fx.want, [['auto', '自动'], ['full', '完整'], ['low', '流畅优先']])}<p class="fine">${{ full: '玻璃折射和模糊已开启。', lite: '玻璃模糊已开启。', low: '面板改为不透明，地图拖动更流畅。' }[fx.level]}</p>
-      ${cfg.classic ? html`<h2>其他页面</h2><a href="${BASE}${cfg.classic}${location.hash}">在旧版地图中打开</a>` : ''}
-      ${mobile() ? '' : html`<h2>快捷键</h2><dl><dt>/</dt><dd>搜索，上下键选择</dd><dt>1 – 4</dt><dd>切换世界</dd><dt>V</dt><dd>立体或平面</dd><dt>T</dt><dd>聊天</dd><dt>B</dt><dd>返回上一处</dd><dt>H</dt><dd>隐藏界面</dd><dt>Esc</dt><dd>退出当前操作</dd></dl>`}<p class="fine">在地图上点右键（手机长按）可复制坐标和链接。</p>`)
+    set(el, html`<h2>${msg.appearance}</h2>${chips('theme', document.documentElement.dataset.theme || '', [['', msg.system], ['light', msg.light], ['dark', msg.dark]])}
+      <h2>${msg.effects}</h2>${chips('fx', fx.want, [['auto', msg.automatic], ['full', msg.full], ['low', msg.performance]])}<p class="fine">${{ full: msg.glass, lite: msg.blur, low: msg.opaque }[fx.level]}</p>
+      ${cfg.classic ? html`<h2>${msg.otherPages}</h2><a href="${BASE}${cfg.classic}${location.hash}">${msg.classic}</a>` : ''}
+      ${mobile() ? '' : html`<h2>${msg.shortcuts}</h2><dl><dt>/</dt><dd>${msg.keySearch}</dd><dt>1 – 9</dt><dd>${msg.keyWorld}</dd><dt>V</dt><dd>${msg.keyView}</dd><dt>T</dt><dd>${msg.chat}</dd><dt>B</dt><dd>${msg.back}</dd><dt>H</dt><dd>${msg.hide}</dd><dt>Esc</dt><dd>${msg.escape}</dd></dl>`}<p class="fine">${msg.copyHint}</p>`)
   }
 }
 /** 内容有变时原地更新。结构没变就只改开关状态，滑块才滑得起来 */
@@ -781,9 +787,9 @@ function showBar(cls, inner) { const el = $('#bar'); document.body.classList.tog
 function drawBar() {
   if (S.tour) return
   const p = S.follow && S.players.find(p => p.account === S.follow)
-  if (!p && S.aim) { const a = S.aim, last = S.trail.at(-1); return showBar('spot', html`${last ? html`<button data-act="back" aria-label="返回${last.name}">${icon('back', 18)}</button>` : ''}<div><b>X ${a.x}${a.exact ? `　Y ${a.y}` : ''}　Z ${a.z}</b><small>${worldOf(a.world)?.title}，${nearText(a, null, '附近没有地标')}</small></div><button data-act="aim-copy" aria-label="复制坐标"><i class="swapper">${icon('copy', 18)}${icon('check', 18)}</i></button><button data-act="aim-link" aria-label="复制链接"><i class="swapper">${icon('link', 18)}${icon('check', 18)}</i></button><button data-act="aim-shut" aria-label="关闭">${icon('x', 18)}</button>`) }
+  if (!p && S.aim) { const a = S.aim, last = S.trail.at(-1); return showBar('spot', html`${last ? html`<button data-act="back" aria-label="${msg.returnTo(last.name)}">${icon('back', 18)}</button>` : ''}<div><b>X ${a.x}${a.exact ? `　Y ${a.y}` : ''}　Z ${a.z}</b><small>${worldOf(a.world)?.title}${msg.separator}${nearText(a, null, msg.noNearby)}</small></div><button data-act="aim-copy" aria-label="${msg.copyCoords}"><i class="swapper">${icon('copy', 18)}${icon('check', 18)}</i></button><button data-act="aim-link" aria-label="${msg.copyLink}"><i class="swapper">${icon('link', 18)}${icon('check', 18)}</i></button><button data-act="aim-shut" aria-label="${msg.close}">${icon('x', 18)}</button>`) }
   if (!p) return showBar()
-  showBar('follow', html`${face(p.account, 32)}<div><b>${p.name}</b><small>${S.online ? '正在跟随，拖动地图即停止' : '连接中断，位置已停更'}</small></div><button data-act="follow" data-who="${p.account}">停止</button>`)
+  showBar('follow', html`${face(p.account, 32)}<div><b>${p.name}</b><small>${S.online ? msg.followHint : msg.followLost}</small></div><button data-act="follow" data-who="${p.account}">${msg.stop}</button>`)
 }
 /* 随便逛逛 */
 function startTour() {
@@ -792,22 +798,22 @@ function startTour() {
   const counts = new Map()
   for (const {world} of list) counts.set(world, (counts.get(world) || 0) + 1)
   const has = w => counts.get(w) > 1
-  if (!list.length) return toast('还没有可以逛的地点')
+  if (!list.length) return toast(msg.tourEmpty)
   for (let i = list.length - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]] }
   if (S.pop) popup(S.pop)
   unfollow(); keepTrail(); home(); $('#query').value = ''; $('#query').blur(); S.cur = -1; lift(null)
   S.tour = { all: list, worlds: S.worlds.filter(w => has(w.name)), i: -1, n: 0, left: 0 }
   // 上次选过就沿用；没选过就只逛当前这个世界
   const w = store.get('tour', S.world.name); scope(has(w) ? w : ''); document.body.classList.add('bare')
-  showBar('tour', html`${counts.size > 1 && S.tour.worlds.length ? html`<nav class="seg" aria-label="逛哪个世界"></nav>` : ''}<section id="stop"><button data-act="hold"></button><button data-act="next">下一个</button><button class="main" data-act="end">就看这里</button></section><span class="tour-track" aria-hidden="true"><i class="run"></i></span>`)
+  showBar('tour', html`${counts.size > 1 && S.tour.worlds.length ? html`<nav class="seg" aria-label="${msg.tourWorld}"></nav>` : ''}<section id="stop"><button data-act="hold"></button><button data-act="next">${msg.next}</button><button class="main" data-act="end">${msg.viewPlace}</button></section><span class="tour-track" aria-hidden="true"><i class="run"></i></span>`)
   step(1)
 }
 /** 限定逛哪个世界，空字符串是全部 */
 function scope(w) { const t = S.tour; t.world = w; t.list = w ? t.all.filter(p => p.world === w) : t.all; t.i = t.list.indexOf(S.sel) }
 /** 按钮只改字不重建，换站时手指不用追着点 */
 function drawTour() {
-  const t = S.tour, n = $('#bar .seg'); if (n) seg(n, [{ k: '', t: '全部', act: 'scope' }, ...t.worlds.map(w => ({ k: w.name, t: w.title, act: 'scope' }))], t.world)
-  $('#bar [data-act=hold]').textContent = t.hold ? '继续' : '停一下'
+  const t = S.tour, n = $('#bar .seg'); if (n) seg(n, [{ k: '', t: msg.all, act: 'scope' }, ...t.worlds.map(w => ({ k: w.name, t: w.title, act: 'scope' }))], t.world)
+  $('#bar [data-act=hold]').textContent = t.hold ? msg.resume : msg.pause
 }
 const nap = ms => new Promise(r => setTimeout(r, ms))
 // 世界切换栏在窄屏会换行，按实测高度留出画面并重新定位选中底块。
@@ -883,7 +889,7 @@ function menu(e) {
   spot = { world: S.world.name, y: ground(), ...S.proj.toWorld(e.latlng, ground()) }; spot.x = Math.floor(spot.x); spot.z = Math.floor(spot.z)
   const w = spot.world, el = $('#ctx'), b = (a, t, i) => html`<button role="menuitem" data-act="${a}">${icon(i, 17)}${t}</button>`
   const other = w === OW ? worldOf(NE) : w === NE ? worldOf(OW) : null
-  set(el, html`<p>X ${spot.x}　Z ${spot.z}</p>${b('ctx-copy', '复制坐标', 'copy')}${b('ctx-link', '复制这里的链接', 'link')}${other ? b('ctx-other', '看' + other.title + '对应位置', 'portal') : ''}`)
+  set(el, html`<p>X ${spot.x}　Z ${spot.z}</p>${b('ctx-copy', msg.copyCoords, 'copy')}${b('ctx-link', msg.copyHere, 'link')}${other ? b('ctx-other', msg.showIn(other.title), 'portal') : ''}`)
   el.hidden = false
   const x = Math.min(e.containerPoint.x, innerWidth - el.offsetWidth - 8), y = Math.min(e.containerPoint.y, innerHeight - el.offsetHeight - 8)
   el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transformOrigin = `${e.containerPoint.x - x}px ${e.containerPoint.y - y}px`
@@ -934,7 +940,7 @@ async function loadMarkers(w) {
 async function loadAll() {
   const got = await Promise.allSettled(S.worlds.map(w => loadMarkers(w.name).then(() => { if (w === S.world) drawPins() })))
   S.failed = got.some(r => r.status === 'rejected'); S.ready = true
-  if (S.failed) toast('部分世界的地点没有加载出来')
+  if (S.failed) toast(msg.someMissing)
   if (S.want && !S.sel) S.sel = S.places.find(p => p.id === S.want) || null
   S.want = null
   if (S.sel && !pinList.some(q => q.p === S.sel)) drawPins(); else paintPins()
@@ -963,7 +969,7 @@ async function poll(now) {
 function apply(d, w, first, back) {
   S.clock = { world: w, ticks: d.servertime, at: Date.now(), storm: d.hasStorm, thunder: d.isThundering }
   const sig = JSON.stringify([d.players, d.currentcount])
-  const list = (d.players || []).map(p => ({ name: plain(p.name) || p.account, account: p.account || plain(p.name), world: worldOf(p.world) ? p.world : null, x: p.x, y: p.y, z: p.z })).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
+  const list = (d.players || []).map(p => ({ name: plain(p.name) || p.account, account: p.account || plain(p.name), world: worldOf(p.world) ? p.world : null, x: p.x, y: p.y, z: p.z })).sort((a, b) => a.name.localeCompare(b.name, msg.lang))
   const moved = sig !== S.sig, count = d.currentcount !== S.count || list.length !== S.players.length
   S.sig = sig; S.players = list; S.count = d.currentcount
   let said = false
@@ -985,22 +991,22 @@ function apply(d, w, first, back) {
   // 搜索时有人上下线：结果跟着变，键盘停在原来那一条上
   if (q && moved) { const key = r => r?.dataset.id || r?.dataset.who, was = key($('#body .row.cur')); render({ keep: true }); const i = [...document.querySelectorAll('#body [role=option]')].findIndex(r => key(r) === was); if (i >= 0 && i !== S.cur) { $('#r' + S.cur)?.classList.remove('cur'); S.cur = i; $('#r' + i).classList.add('cur'); placeCur() } }
   const f = S.follow && list.find(p => p.account === S.follow)
-  if (S.follow && !f?.world) { toast(f ? `${unavailableLocation}该玩家，已停止跟随` : '跟随的玩家已离线'); unfollow() } else if (f && f.world !== w) viewWorld(f.world, f, Math.round(map.getZoom()))
+  if (S.follow && !f?.world) { toast(f ? msg.lostPlayer : msg.followLeft); unfollow() } else if (f && f.world !== w) viewWorld(f.world, f, Math.round(map.getZoom()))
   drawSky()
 }
 let lastSay = 0
 async function say(text) {
   const wait = (S.server['webchat-interval'] || 5) * 1000 - (Date.now() - lastSay)
-  if (wait > 0) return toast(`再等 ${Math.ceil(wait / 1000)} 秒才能发言`)
+  if (wait > 0) return toast(msg.cooldown(Math.ceil(wait / 1000)))
   lastSay = Date.now()
-  try { const r = await fetch(BASE + 'up/sendmessage', { method: 'POST', credentials: 'include', body: JSON.stringify({ name: null, message: text }) }); if (!r.ok) throw r; const i = $('#line'); if (i) i.value = '' } catch (e) { toast(e.status === 403 ? '发言太快，稍后再试' : '没有发出去，请重试') }
+  try { const r = await fetch(BASE + 'up/sendmessage', { method: 'POST', credentials: 'include', body: JSON.stringify({ name: null, message: text }) }); if (!r.ok) throw r; const i = $('#line'); if (i) i.value = '' } catch (e) { toast(e.status === 403 ? msg.tooFast : msg.sendFailed) }
 }
 
 /* ───────── 操作 ───────── */
 /** 复制成功时按钮图标变对勾；不行就把文字摆出来让人手动选 */
 async function copyFrom(b, text, said) {
-  if (await copy(text)) { toast(said || '已复制 ' + text); if (b?.isConnected) { b.classList.add('done'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('done'), 1500) } return }
-  showBar('manual', html`<div><small>浏览器不让自动复制，请手动复制</small><input readonly value="${text}" aria-label="要复制的内容"></div><button class="main" data-act="shut">好了</button>`); $('#bar input').select()
+  if (await copy(text)) { toast(said || msg.copied(text)); if (b?.isConnected) { b.classList.add('done'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('done'), 1500) } return }
+  showBar('manual', html`<div><small>${msg.manual}</small><input readonly value="${text}" aria-label="${msg.clipboard}"></div><button class="main" data-act="shut">${msg.done}</button>`); $('#bar input').select()
 }
 const flip = (s, k) => { s.has(k) ? s.delete(k) : s.add(k) }
 function flights(id, target, filter='', glide=true) {
@@ -1032,14 +1038,14 @@ const A = {
   'near-view': b => showNearby(b.dataset.k === 'area'),
   place: b => { const p = S.places.find(p => p.id === b.dataset.id); if (p) select(p, { fromList: true }) },
   coord: b => aimAt({ x: +b.dataset.x, y: +b.dataset.y, z: +b.dataset.z, exact: !!b.dataset.exact }),
-  'aim-copy': b => copyFrom(b, S.aim.exact ? xyz(S.aim) : `${S.aim.x} ${S.aim.z}`), 'aim-link': b => copyFrom(b, link(S.aim, 5), '已复制链接'), 'aim-shut': () => drop(),
+  'aim-copy': b => copyFrom(b, S.aim.exact ? xyz(S.aim) : `${S.aim.x} ${S.aim.z}`), 'aim-link': b => copyFrom(b, link(S.aim, 5), msg.linkCopied), 'aim-shut': () => drop(),
   unselect, back: goBack, clear: () => { $('#query').value = ''; S.cur = -1; render(); if (!mobile()) $('#query').focus() }, fold,
   line: b => openLine(b.dataset.line), reload: loadAll,
   cat: b => { S.cat = b.dataset.cat; render() }, tab: b => setTab(b.dataset.k),
-  copy: b => copyFrom(b, xyz(S.sel)), share: b => copyFrom(b, link(S.sel, CLOSE_ZOOM, S.sel.id), '已复制地点链接'),
+  copy: b => copyFrom(b, xyz(S.sel)), share: b => copyFrom(b, link(S.sel, CLOSE_ZOOM, S.sel.id), msg.placeLinkCopied),
   fav: b => {
     const id = S.sel.id, on = !S.fav.has(id); flip(S.fav, id); store.set('fav', [...S.fav])
-    b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? '已收藏' : '收藏'
+    b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? msg.saved : msg.save
     if (on && !still()) { const s = document.createElement('i'); s.className = 'burst'; set(s, Array.from({ length: 6 }, (_, i) => html`<u style="--a:${i * 60 + 15}deg"></u>`)); b.append(s); setTimeout(() => s.remove(), 700) }
   },
   follow: b => { $('#query').value = ''; if (b.closest('#body') && S.tab !== 'players') S.tab = 'players'; follow(b.dataset.who); if (b.closest('#body')) render({ keep: true }) },
@@ -1058,7 +1064,7 @@ const A = {
     applyTone()
     try { localStorage.setItem('nc:theme', t || 'system') } catch { /* 只在本次生效 */ } repop()
   },
-  'ctx-copy': () => copyFrom(null, `${spot.x} ${spot.z}`), 'ctx-link': () => copyFrom(null, link(spot), '已复制链接'),
+  'ctx-copy': () => copyFrom(null, `${spot.x} ${spot.z}`), 'ctx-link': () => copyFrom(null, link(spot), msg.linkCopied),
   'ctx-other': () => { const k = spot.world === OW ? 1 / cfg.transit.scale : cfg.transit.scale, p = { world: spot.world === OW ? NE : OW, x: Math.floor(spot.x * k), y: 64, z: Math.floor(spot.z * k) }; aimAt(p, 4) },
 }
 document.addEventListener('click', e => {
@@ -1104,7 +1110,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'v') { const m = S.world.maps; A.map({ dataset: { k: (m.indexOf(S.map) + 1) % m.length } }) }
   else if (k === 't') { e.preventDefault(); talk(true, true) }
   else if (k === 'b') goBack()
-  else if (k === 'h' && !S.tour) { if (document.body.classList.toggle('bare')) toast('按 H 或 Esc 恢复界面') }
+  else if (k === 'h' && !S.tour) { if (document.body.classList.toggle('bare')) toast(msg.restore) }
 })
 $('#grip').addEventListener('click', () => shelf.set({ peek: 'half', half: 'peek', full: 'half' }[shelf.at]))
 
@@ -1168,7 +1174,7 @@ async function boot() {
     $('#hat .word').textContent = cfg.brand || document.title
     const rank = w => { const i = cfg.worlds.indexOf(w.name); return i < 0 ? cfg.worlds.length : i }
     S.worlds = c.worlds.filter(w => !w.protected).map(w => ({ ...w, title: plain(w.title) || w.name, maps: w.maps.filter(m => m.type === 'HDMapType' && !m.protected).sort((a, b) => a.inclination - b.inclination) })).filter(w => w.maps.length).sort((a, b) => rank(a) - rank(b))
-    if (!S.worlds.length) throw Error('没有公开的世界')
+    if (!S.worlds.length) throw Error(msg.noWorlds)
     // 先出地图，地点随后补上，慢网时不必对着空白等
     drawChat(); readHash(); await loadAll()
     const params=new URLSearchParams(location.search),route=params.get('air')??params.get('flights')
@@ -1180,7 +1186,7 @@ async function boot() {
     }
   } catch (e) {
     console.error(e); const el = $('#fatal'); el.hidden = false
-    set(el, html`<b>地图连不上服务器</b><p>可能是服务器在重启，或网络不稳定。</p><button id="again" class="main">重新连接</button>`); $('#again').onclick = boot
+    set(el, html`<b>${msg.loadingFailed}</b><p>${msg.tryLater}</p><button id="again" class="main">${msg.reconnect}</button>`); $('#again').onclick = boot
   }
 }
 boot()
